@@ -1,5 +1,7 @@
 # matrix-rain
 
+![Thème sombre et thème clair « Encre »](docs/preview.png)
+
 Mod pour l'app Claude (Claude Code, desktop et mobile) : thème sombre vert phosphore et pluie numérique animée en fond d'écran.
 
 - Sur desktop, la pluie tourne sur le GPU : grille de glyphes fixe, têtes blanches qui descendent en écrivant, traînée qui s'éteint sur place, halo, colonnes qui s'écartent sous la souris et onde lumineuse à chaque clic.
