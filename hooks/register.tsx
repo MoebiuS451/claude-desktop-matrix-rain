@@ -1,7 +1,7 @@
 import type { Register, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
-import { RAIN_SCENE } from './scene'
+import { RAIN_SCENE, RAIN_SCENE_LIGHT } from './scene'
 
 // Terminal vert phosphore : thème sombre uniquement.
 const { theme, problems } = makeColors({
@@ -38,6 +38,52 @@ const LOOK: ThemeSetArgs = {
   },
 }
 
+// Thème clair « Encre » : encre marine sur papier blanc cassé. La pluie écrit à
+// l'encre (tête marine, traînée bleu canard qui sèche dans le papier) ; cache froid
+// en encre violette. Les surfaces sont teintées papier, le texte est bleu marine.
+const INK = makeColors({
+  label: 'Encre',
+  only: 'light',
+  roles: { accent: '#1b797e', danger: '#b3362c', success: '#2f7d4f', warning: '#946112', pro: '#5a4fa0' },
+  light: {
+    git: {
+      added: '#24603b',
+      removed: '#a12e27',
+      modified: '#6e510e',
+      merged: '#463b88',
+      closed: '#8c2c26',
+      conflicting: '#7f430b',
+      draft: '#4f5a68',
+    },
+    gray: {
+      anchors: {
+        'surface-0': '#ece6d9',
+        'surface-1': '#f3efe6',
+        'surface-2': '#f9f6ef',
+        'surface-3': '#f9f6ef',
+        'text-primary': '#13233a',
+        'text-secondary': '#33465f',
+        'text-muted': '#54647a',
+      },
+    },
+  },
+})
+
+const BASE_LIGHT: ThemeSetArgs = {
+  colors: INK.theme,
+  backdrop: { scene: 'matrix-rain', glass: { blur: 4, tint: '#f3efe6', opacity: 0.55 } },
+}
+
+const LOOK_LIGHT: ThemeSetArgs = {
+  ...BASE_LIGHT,
+  style: {
+    Heading: { fontFamily: ['serif'], fontWeight: 'semibold', color: '#13233a' },
+    UserMessage: { backgroundColor: '#e3edee', borderColor: '#9cc4c5', borderWidth: 1, radius: 6, padding: 12 },
+    AssistantMessage: { backgroundColor: '#f9f6ef', radius: 6, padding: 12 },
+    ToolUse: { color: '#33465f', backgroundColor: '#f1ece1', radius: 6, paddingX: 8 },
+  },
+}
+
 // 5 pt est le minimum accepté par le shader (borne colw de rain-shader.ts).
 const DENSITY: Record<string, number> = { 'tres-dense': 5, dense: 7, normale: 9, grande: 13 }
 const SPEED: Record<string, number> = { lente: 0.7, normale: 1, rapide: 1.4 }
@@ -57,6 +103,10 @@ export const register: Register = (on, options) => {
     typeof key === 'string' ? (table[key] ?? fallback) : fallback
 
   const gaugeOn = options.gauge !== false
+  const light = options.theme === 'clair'
+  const look = light ? LOOK_LIGHT : LOOK
+  const base = light ? BASE_LIGHT : BASE
+  const colorProblems = light ? INK.problems : problems
 
   const colw = pickNum(DENSITY, options.density, 7)
 
@@ -175,7 +225,7 @@ export const register: Register = (on, options) => {
       $.ui.log(String(error))
     }
 
-    const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
+    const unpainted = colorProblems.find(line => line.startsWith("Desktop won't paint"))
 
     if (unpainted !== undefined) {
       $.ui.toast(unpainted)
@@ -183,11 +233,11 @@ export const register: Register = (on, options) => {
 
     let set
     try {
-      set = await $.theme.set(LOOK)
+      set = await $.theme.set(look)
     } catch (error) {
       // Build sans `style`, ou valeur refusée : thème sans restyle des messages.
       $.ui.log(String(error))
-      set = await $.theme.set(BASE)
+      set = await $.theme.set(base)
     }
 
     if (!set.isDrawn) {
@@ -207,8 +257,12 @@ export const register: Register = (on, options) => {
     // Le shader joue sur desktop ; le Svg prend le relais sur mobile,
     // en mouvement réduit, ou si le shader est refusé.
     return (
-      <Shader module="./rain-shader.ts" values={{ ...tuning, fill, cold }}>
-        <Svg source={RAIN_SCENE} alt="Colonnes de glyphes verts qui s'allument et s'éteignent" isInteractive />
+      <Shader module="./rain-shader.ts" values={{ ...tuning, fill, state: cold + (light ? 2 : 0) }}>
+        {light ? (
+          <Svg source={RAIN_SCENE_LIGHT} alt="Colonnes de glyphes à l'encre bleue qui s'écrivent puis s'effacent" isInteractive />
+        ) : (
+          <Svg source={RAIN_SCENE} alt="Colonnes de glyphes verts qui s'allument et s'éteignent" isInteractive />
+        )}
       </Shader>
     )
   })

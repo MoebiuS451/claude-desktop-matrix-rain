@@ -1,10 +1,17 @@
 {
   "name": "matrix-rain",
-  "version": "0.5.8",
-  "description": "Thème sombre vert phosphore avec une pluie numérique animée en fond (app desktop et mobile).",
+  "version": "0.6.0",
+  "description": "Pluie numérique animée en fond (app desktop et mobile) : thème sombre vert phosphore, ou thème clair « Encre » (encre marine sur papier).",
   "author": { "name": "Olivier BERTHIER Msc" },
   "license": "MIT",
   "userConfig": {
+    "theme": {
+      "type": "string",
+      "title": "Thème",
+      "description": "sombre : vert phosphore sur noir. clair : « Encre », encre marine et bleu canard sur papier blanc cassé, texte bleu marine.",
+      "options": ["sombre", "clair"],
+      "default": "sombre"
+    },
     "density": {
       "type": "string",
       "title": "Densité des colonnes",

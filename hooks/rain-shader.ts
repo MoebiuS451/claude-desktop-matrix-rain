@@ -15,7 +15,7 @@ const v = values({
   react: [0, 1],    // 1 : réaction au pointeur et aux clics
   gauge: [0, 1],    // 1 : jauge de contexte (ligne vivante en bas)
   fill: [0, 1.2],   // remplissage rapporté au seuil de relance (1 = seuil)
-  cold: [0, 1],     // 1 : cache froid, la pluie passe au cyan
+  state: [0, 3],    // +1 : cache froid (pluie cyan, violette en clair) ; +2 : thème clair « Encre »
 })
 
 // Traits de glyphes dans une boîte 0..1 (y vers le haut) : x1, y1, x2, y2
@@ -57,6 +57,9 @@ function seg(p: V2, a: V2, b: V2): number {
 }
 
 const rain = picture(px => {
+  // Au plus 8 valeurs par shader : cache froid et thème partagent `state`.
+  const lightOn = v.state >= 1.5 ? 1 : 0
+  const coldOn = v.state - lightOn * 2 >= 0.5 ? 1 : 0
   const cw = max(v.colw, 5)
   const ch = cw * 1.18
 
@@ -154,7 +157,7 @@ const rain = picture(px => {
   const white = vec3(0.86, 1.0, 0.9)
   // Pluie verte cache chaud, cyan cache froid ; la ligne de jauge garde ses couleurs.
   const cyan = vec3(0.1, 0.85, 1.0)
-  const rainHue = vec3(mix(green, cyan, v.cold))
+  const rainHue = vec3(mix(green, cyan, coldOn))
   const tint = vec3(mix(rainHue, white, head))
 
   const bg = vec3(0.004, 0.016, 0.008)
@@ -175,7 +178,30 @@ const rain = picture(px => {
   const lineGlyph = vec3(lineTint * (ink + halo * (0.4 + hit * 0.8)) * lineBright)
   const floorGlow = below * exp(-max(lineY - qy, 0) / (ch * 1.5)) * 0.08 * pulse
 
-  return vec4(bg + vec3(mix(glyph, lineGlyph, onLine)) * (1 - below) + gaugeTint * floorGlow, 1)
+  const dark = vec3(bg + vec3(mix(glyph, lineGlyph, onLine)) * (1 - below) + gaugeTint * floorGlow)
+
+  // Thème clair « Encre » : la tête est une goutte d'encre marine qui écrit sa case,
+  // la traînée sèche en bleu canard et se fond dans le papier. Cache froid : encre
+  // violette. Le halo devient un léger bavé d'encre. Même géométrie que le sombre.
+  const paper = vec3(0.945, 0.925, 0.882)
+  const navy = vec3(0.059, 0.165, 0.267)
+  const teal = vec3(0.106, 0.475, 0.494)
+  const violet = vec3(0.353, 0.31, 0.627)
+  const inkHue = vec3(mix(teal, violet, coldOn))
+  const inkTint = vec3(mix(inkHue, navy, head))
+  const rainA = clamp((ink + halo * (0.2 + head * 0.3)) * bright, 0, 1) * 0.78
+  const lGreen = vec3(0.184, 0.49, 0.31)
+  const lAmber = vec3(0.659, 0.435, 0.078)
+  const lRed = vec3(0.702, 0.212, 0.173)
+  const lGauge = vec3(mix(vec3(mix(lGreen, lAmber, smoothstep(0.55, 0.65, fl))), lRed, smoothstep(0.95, 1.0, fl)))
+  const lLine = vec3(mix(lGauge, navy, hit * 0.5))
+  const lineA = clamp((ink + halo * (0.25 + hit * 0.5)) * lineBright, 0, 1) * 0.85
+  const lTint = vec3(mix(inkTint, lLine, onLine))
+  const lA = mix(rainA, lineA, onLine) * (1 - below)
+  const lit2 = vec3(mix(paper, lTint, lA))
+  const clear = vec3(mix(lit2, lGauge, floorGlow * 1.5))
+
+  return vec4(mix(dark, clear, lightOn), 1)
 })
 
 export default shader({ fps: 30, passes: [rain] })

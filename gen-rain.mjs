@@ -26,9 +26,18 @@ const GLYPHS = [
   [[2, 2, 'h6'], [2, 7, 'h6'], [5, 7, 'v6'], [1, 12, 'h8']],
 ]
 
+// Palettes : sombre (vert phosphore) et clair « Encre » (encre marine, bleu canard, papier).
+const PALETTES = {
+  dark: { stroke: '#2bd35c', head: '#f4fff6', bright: '#7dff9c', mid: '#35e468', fade: '#138a35', rest: 0.3, bg: '#010402' },
+  light: { stroke: '#1b797e', head: '#0f2a44', bright: '#174e6a', mid: '#1b797e', fade: '#8dbab7', rest: 0.22, bg: '#f1ece1' },
+}
+
 let seed = 11
 const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
 const pick = arr => arr[Math.floor(rnd() * arr.length)]
+
+function build(p) {
+seed = 11
 
 const W = 1600, H = 1000
 const SCALE = 1.1          // cellule 10x14 -> 11x15 px
@@ -57,28 +66,35 @@ for (let x = 4; x < W; x += PITCH_X) {
 let rows = ''
 for (let k = 2; k <= ROWS; k++) rows += `.c path:nth-child(${k}){--k:${k - 1}}`
 
-const svg =
+return (
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
   `<style>` +
-  `path{fill:none;stroke:#2bd35c;stroke-width:1.3;stroke-linecap:square;opacity:0;--k:0;` +
+  `path{fill:none;stroke:${p.stroke};stroke-width:1.3;stroke-linecap:square;opacity:0;--k:0;` +
   `animation:lit var(--t) linear infinite both;` +
   `animation-delay:calc(var(--s) * var(--k) + var(--o))}` +
-  `path.r{opacity:.3}` +
+  `path.r{opacity:${p.rest}}` +
   rows +
   `@keyframes lit{` +
-  `0%{opacity:1;stroke:#f4fff6}` +
-  `1.2%{opacity:1;stroke:#f4fff6}` +
-  `2.6%{opacity:1;stroke:#7dff9c}` +
-  `9%{opacity:.85;stroke:#35e468}` +
-  `30%{opacity:0;stroke:#138a35}` +
-  `100%{opacity:0;stroke:#138a35}}` +
+  `0%{opacity:1;stroke:${p.head}}` +
+  `1.2%{opacity:1;stroke:${p.head}}` +
+  `2.6%{opacity:1;stroke:${p.bright}}` +
+  `9%{opacity:.85;stroke:${p.mid}}` +
+  `30%{opacity:0;stroke:${p.fade}}` +
+  `100%{opacity:0;stroke:${p.fade}}}` +
   `</style>` +
-  `<rect width="${W}" height="${H}" fill="#010402"/>` +
+  `<rect width="${W}" height="${H}" fill="${p.bg}"/>` +
   cols +
   `</svg>`
+)
+}
+
+const dark = build(PALETTES.dark)
+const light = build(PALETTES.light)
 
 writeFileSync(
   process.argv[2],
-  `// Généré par gen-rain.mjs : pluie numérique originale, glyphes vectoriels.\nexport const RAIN_SCENE = ${JSON.stringify(svg)}\n`,
+  `// Généré par gen-rain.mjs : pluie numérique originale, glyphes vectoriels.\n` +
+    `export const RAIN_SCENE = ${JSON.stringify(dark)}\n` +
+    `export const RAIN_SCENE_LIGHT = ${JSON.stringify(light)}\n`,
 )
-console.log('svg chars:', svg.length, 'rows:', ROWS)
+console.log('svg chars:', dark.length, light.length)

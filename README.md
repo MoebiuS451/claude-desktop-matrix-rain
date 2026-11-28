@@ -84,12 +84,26 @@ Licence MIT : voir le fichier `LICENSE`.
 
 | Réglage | Valeurs | Par défaut |
 | :-- | :-- | :-- |
+| `theme` | `sombre` (vert phosphore sur noir), `clair` (« Encre », encre sur papier) | `sombre` |
 | `density` | `tres-dense` (5 pt), `dense` (7 pt), `normale` (9 pt), `grande` (13 pt) — selon la résolution de l'écran | `dense` |
 | `speed` | `lente`, `normale`, `rapide` | `normale` |
 | `trail` | `courte`, `normale`, `longue` | `normale` |
 | `glow` | `aucun`, `doux`, `normal`, `fort` | `normal` |
 | `pointer` | `true` / `false` | `true` |
 | `gauge` | `true` / `false` — jauge de contexte en ligne vivante | `true` |
+
+### Thème clair « Encre »
+
+`theme: clair` remplace le terminal vert phosphore par de l'encre sur papier : fond blanc cassé, texte bleu marine, titres en serif. La pluie garde son mouvement mais change de geste : chaque tête est une goutte d'encre marine qui écrit sa case, puis la trace sèche en bleu canard et se fond dans le papier. Un voile clair passe sur la pluie pour que le texte reste au premier plan (texte principal à 12,7:1 sur la page).
+
+| Élément | Sombre | Clair « Encre » |
+| :-- | :-- | :-- |
+| Fond | noir vert `#040a06` | papier `#ece6d9` |
+| Texte | vert pâle `#d2f7da` | bleu marine `#13233a` |
+| Tête de goutte | blanc | encre marine `#0f2a44` |
+| Traînée | vert `#3dff8f` | bleu canard `#1b797e` |
+| Cache froid | cyan | encre violette `#5a4fa0` |
+| Jauge | vert, ambre, rouge | les mêmes, foncés pour le papier |
 
 ### Jauge de contexte
 
@@ -101,7 +115,7 @@ La pluie finit sa chute sur une ligne de glyphes vivants, tout en bas de l'écra
 
 ### Cache froid
 
-Quand le fil reste plus d'une heure sans requête (durée de vie du cache de prompt), la pluie passe du vert au **cyan** : la prochaine réponse relira tout le contexte au prix fort. Elle redevient verte dès la requête suivante. Un fil rouvert après une longue pause s'affiche cyan d'emblée.
+Quand le fil reste plus d'une heure sans requête (durée de vie du cache de prompt), la pluie passe du vert au **cyan** (de bleu canard au **violet** en thème clair) : la prochaine réponse relira tout le contexte au prix fort. Elle redevient verte dès la requête suivante. Un fil rouvert après une longue pause s'affiche cyan d'emblée.
 
 - Sur desktop seulement : la version SVG de secours n'a pas de jauge.
 
@@ -113,7 +127,7 @@ Le mod est un module de hooks (`hooks/register.tsx`). Il ne lit ni n'écrit aucu
 
 | Hook | Effet |
 | :-- | :-- |
-| `session.start` | Applique le thème (couleurs, fond, style des messages) ; mesure le contexte pour la jauge ; relit l'heure de la dernière requête du fil et efface celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. Affiche une notification si le desktop ne peut pas dessiner la pluie, et un message dans la ligne d'état si le thème n'est pas appliqué. |
+| `session.start` | Applique le thème choisi, sombre ou clair (couleurs, fond, style des messages) ; mesure le contexte pour la jauge ; relit l'heure de la dernière requête du fil et efface celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. Affiche une notification si le desktop ne peut pas dessiner la pluie, et un message dans la ligne d'état si le thème n'est pas appliqué. |
 | `ui.render` (`Backdrop`) | Dessine la pluie en fond d'écran (desktop et mobile) ; ailleurs, laisse le fond par défaut. |
 | `turn.step` | Note l'heure de chaque requête du fil principal (pas des sous-agents), pour le passage au cyan. |
 | `classic.SessionStart` | À la reprise ou à la duplication d'un fil, lit le temps écoulé depuis la dernière réponse, fourni par l'application. |
@@ -124,7 +138,7 @@ Seule donnée conservée entre les sessions : l'heure de la dernière requête d
 ## Régénérer la scène SVG de secours
 
 ```
-node gen-rain.mjs hooks/scene.ts 0.5
+node gen-rain.mjs hooks/scene.ts 0.54
 ```
 
-Le second argument est la part des colonnes dessinées ; la scène doit rester sous 131 072 caractères.
+Écrit les deux scènes (sombre et claire, même disposition). Le second argument est la part des colonnes dessinées ; chaque scène doit rester sous 131 072 caractères.
