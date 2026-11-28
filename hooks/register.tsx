@@ -129,7 +129,7 @@ export const register: Register = (on, options) => {
       $.ui.log(String(error), { to: 'debug' })
     }
     return r
-  })
+  }).catch(($, e, next) => next(e))
 
   if (gaugeOn) {
     on('session.measure', async ($, e, next) => {
