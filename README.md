@@ -43,6 +43,33 @@ claude plugin update matrix-rain@matrix-rain
 
 Puis redémarrer l'application (étape 4).
 
+Le bouton **Update** de la page du plugin (app desktop, Settings) compare la version installée à la copie locale du catalogue de la marketplace, pas à GitHub : il reste grisé tant que ce catalogue n'a pas été rafraîchi (`claude plugin marketplace update matrix-rain`). Une nouvelle version n'est détectée que si le champ `version` de `.claude-plugin/plugin.json` change.
+
+### Mise à jour automatique
+
+Claude Code ne rafraîchit d'office que les marketplaces officielles d'Anthropic ; pour une marketplace tierce comme celle-ci, la mise à jour automatique est désactivée par défaut. Pour l'activer, dans `~/.claude/settings.json` (`%USERPROFILE%\.claude\settings.json` sous Windows) :
+
+```json
+{
+  "env": {
+    "FORCE_AUTOUPDATE_PLUGINS": "1"
+  },
+  "extraKnownMarketplaces": {
+    "matrix-rain": {
+      "source": { "source": "github", "repo": "MoebiuS451/matrix-rain" },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+- `autoUpdate: true` active la mise à jour pour cette marketplace (équivalent du réglage **auto-update** de l'onglet Marketplaces de `/plugin`, dans une session terminal).
+- `FORCE_AUTOUPDATE_PLUGINS` est nécessaire avec l'app desktop : elle lance Claude Code avec `DISABLE_AUTOUPDATER=1`, qui coupe aussi la mise à jour automatique des plugins ; cette variable la rétablit pour les plugins seulement.
+- Fusionner ces clés avec celles déjà présentes dans le fichier, sans le remplacer.
+- La mise à jour passe dans une session interactive, dans les dix minutes qui suivent le premier message ; la nouvelle version se charge au démarrage suivant de l'application.
+
+Référence : [Plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces) et [Discover plugins](https://code.claude.com/docs/en/discover-plugins).
+
 ### Désinstallation
 
 ```
@@ -79,6 +106,20 @@ Quand le fil reste plus d'une heure sans requête (durée de vie du cache de pro
 - Sur desktop seulement : la version SVG de secours n'a pas de jauge.
 
 Réglages : `claude plugin configure matrix-rain@matrix-rain` affiche les options et leur état. Les dialogues `/plugin` ne sont pas disponibles dans les sessions de l'app desktop. Toutes les options sont facultatives : sans réglage, les valeurs par défaut s'appliquent.
+
+## Ce que le mod modifie
+
+Le mod est un module de hooks (`hooks/register.tsx`). Il ne lit ni n'écrit aucun fichier, ne lance aucun programme, n'envoie rien sur le réseau et ne touche ni aux prompts, ni aux réponses, ni aux appels d'outils.
+
+| Hook | Effet |
+| :-- | :-- |
+| `session.start` | Applique le thème (couleurs, fond, style des messages) ; mesure le contexte pour la jauge ; relit l'heure de la dernière requête du fil et efface celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. Affiche une notification si le desktop ne peut pas dessiner la pluie, et un message dans la ligne d'état si le thème n'est pas appliqué. |
+| `ui.render` (`Backdrop`) | Dessine la pluie en fond d'écran (desktop et mobile) ; ailleurs, laisse le fond par défaut. |
+| `turn.step` | Note l'heure de chaque requête du fil principal (pas des sous-agents), pour le passage au cyan. |
+| `classic.SessionStart` | À la reprise ou à la duplication d'un fil, lit le temps écoulé depuis la dernière réponse, fourni par l'application. |
+| `session.measure` | Met à jour la jauge quand le contexte du fil change (si `gauge` est activé). |
+
+Seule donnée conservée entre les sessions : l'heure de la dernière requête de chaque fil (clé `last:<identifiant du fil>` dans le stockage du plugin), effacée après trois jours sans activité.
 
 ## Régénérer la scène SVG de secours
 
