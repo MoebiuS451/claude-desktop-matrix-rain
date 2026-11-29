@@ -1,6 +1,6 @@
-// Pluie numérique sur GPU : grille fixe, têtes blanches qui descendent en écrivant,
-// traînée qui s'éteint sur place, halo, colonnes qui s'écartent sous le pointeur,
-// onde lumineuse à chaque clic. Réglages reçus du mod par `values`.
+// Digital rain on the GPU: a fixed grid, white heads that write as they fall, a
+// trail that fades in place, a glow, columns that part under the pointer, and a
+// ripple of light on each click. Settings come from the mod through `values`.
 import {
   abs, clamp, dot, exp, floor, int, length, max, min, mix, mod, picture, pointers,
   shader, sin, size, smoothstep, sqrt, table, time, unsigned, values, vec2, vec3, vec4,
@@ -8,17 +8,17 @@ import {
 import type { int as Int, vec2 as V2 } from 'claude-code/shader'
 
 const v = values({
-  colw: [5, 16],    // largeur d'une colonne, en points
+  colw: [5, 16],    // column width, in points
   speed: [0.4, 2],  // multiplicateur de vitesse de chute
-  trail: [0.4, 2],  // multiplicateur de longueur de traînée
-  glow: [0, 2],     // intensité du halo
-  react: [0, 1],    // 1 : réaction au pointeur et aux clics
+  trail: [0.4, 2],  // trail length multiplier
+  glow: [0, 2],     // glow strength
+  react: [0, 1],    // 1: react to the pointer and clicks
   gauge: [0, 1],    // 1 : jauge de contexte (ligne vivante en bas)
-  fill: [0, 1.2],   // remplissage rapporté au seuil de relance (1 = seuil)
-  state: [0, 3],    // +1 : cache froid (pluie cyan, violette en clair) ; +2 : thème clair « Encre »
+  fill: [0, 1.2],   // fill against the relaunch threshold (1 = threshold)
+  state: [0, 3],    // +1: cold cache (cyan rain, violet in light); +2: light "Ink" theme
 })
 
-// Traits de glyphes dans une boîte 0..1 (y vers le haut) : x1, y1, x2, y2
+// Glyph strokes in a 0..1 box (y up): x1, y1, x2, y2
 const SEG = table([
   [0.0, 1.0, 1.0, 1.0],
   [0.0, 0.5, 1.0, 0.5],
@@ -48,7 +48,7 @@ function rnd(n: Int): number {
   return unsigned(hash(n)) / 4294967296
 }
 
-// Distance d'un point à un segment, en points
+// Distance from a point to a segment, in points
 function seg(p: V2, a: V2, b: V2): number {
   const pa = vec2(p - a)
   const ba = vec2(b - a)
@@ -57,13 +57,13 @@ function seg(p: V2, a: V2, b: V2): number {
 }
 
 const rain = picture(px => {
-  // Au plus 8 valeurs par shader : cache froid et thème partagent `state`.
+  // At most 8 values per shader: cold cache and theme share `state`.
   const lightOn = v.state >= 1.5 ? 1 : 0
   const coldOn = v.state - lightOn * 2 >= 0.5 ? 1 : 0
   const cw = max(v.colw, 5)
   const ch = cw * 1.18
 
-  // Déformation par les pointeurs : les colonnes s'écartent, un clic lance une onde
+  // Pointer warp: columns part, a click sends a ripple
   let push = 0
   let wave = 0
   for (const ptr of pointers) {
@@ -85,10 +85,10 @@ const rain = picture(px => {
   const rows = size.y / ch + 1
   const ci = int(col)
 
-  // Jauge : une ligne vivante tout en bas, où la pluie finit sa chute. Elle se
-  // densifie avec le remplissage : 15 % des cases présentes à vide, toutes au seuil.
-  // Au seuil de relance (rouge), une seconde ligne apparaît au-dessus, moyennement
-  // dense, et se remplit au-delà du seuil.
+  // Gauge: a live line at the very bottom, where the rain lands. It fills in as
+  // the context fills: 15% of its cells when empty, all of them at the threshold.
+  // At the relaunch threshold (red) a second, half-dense line appears above it and
+  // fills in past the threshold.
   const lineRow = floor(max(size.y - ch * 0.5, 0) / ch)
   const two = v.fill >= 1 ? 1 : 0
   const topRow = lineRow - two
@@ -101,7 +101,7 @@ const rain = picture(px => {
   const below = v.gauge * (row > lineRow ? 1 : 0)
   const lineY = size.y - (lineRow + 1) * ch
 
-  // Deux flux par colonne, chacun avec sa vitesse, sa pause et sa traînée
+  // Two streams per column, each with its own speed, pause and trail
   let lit = 0
   let head = 0
   let splash = 0
@@ -115,11 +115,11 @@ const rain = picture(px => {
     const a = mod(h - row, loop)
     lit = max(lit, exp(-a / max(trail, 1)))
     head = max(head, a < 1 ? 1 : 0)
-    // Éclat quand la tête atteint la ligne, qui s'éteint en ~2 rangées de temps
+    // A flash when the head reaches the line, fading over ~2 rows of time
     splash = max(splash, exp(-mod(h - topRow, loop) / 2.5))
   }
 
-  // Glyphe de la case ; une case sur dix change de temps en temps, toutes sur la ligne
+  // The cell's glyph; one cell in ten changes now and then, all of them on the line
   const cell = int(ci * 7919 + int(row) * 2903)
   const mutates = max(rnd(int(cell + 11)) < 0.1 ? 1 : 0, onLine)
   const tick = floor(time * (0.4 + rnd(int(cell + 12)))) * mutates
@@ -132,7 +132,7 @@ const rain = picture(px => {
   }
   const p = vec2(lx, ly)
 
-  // Boîte du glyphe dans la case
+  // The glyph's box in the cell
   const gx = cw * 0.19
   const gw = cw * 0.62
   const gy = ch * 0.13
@@ -163,15 +163,15 @@ const rain = picture(px => {
   const bg = vec3(0.004, 0.016, 0.008)
   const glyph = vec3(tint * (ink + halo * (0.35 + head * 0.5)) * bright)
 
-  // Ligne : vert sous 60 % du seuil, jaune ambré jusqu'au seuil, rouge au-delà, avec
-  // une pulsation lente (~4 s) une fois le seuil franchi. Chaque chute s'y termine
-  // par un éclat ; une lueur douce descend sous la ligne.
+  // Line: green under 60% of the threshold, amber up to it, red past it, with a
+  // slow pulse (~4 s) once past. Each fall ends on it with a flash; a soft glow
+  // spills below the line.
   const fl = v.fill
   const amber = vec3(1.0, 0.86, 0.22)
   const red = vec3(1.0, 0.26, 0.2)
   const gaugeTint = vec3(mix(vec3(mix(green, amber, smoothstep(0.55, 0.65, fl))), red, smoothstep(0.95, 1.0, fl)))
   const pulse = fl >= 1 ? 0.85 + 0.15 * sin(time * 1.6) : 1
-  // L'éclat de fin de chute ne touche que la ligne la plus haute
+  // The end-of-fall flash only touches the top line
   const hit = splash * (row === topRow ? 1 : 0)
   const lineTint = vec3(mix(gaugeTint, white, hit * 0.5))
   const lineBright = (0.35 * present + hit * 1.1) * pulse
@@ -180,9 +180,9 @@ const rain = picture(px => {
 
   const dark = vec3(bg + vec3(mix(glyph, lineGlyph, onLine)) * (1 - below) + gaugeTint * floorGlow)
 
-  // Thème clair « Encre » : la tête est une goutte d'encre marine qui écrit sa case,
-  // la traînée sèche en bleu canard et se fond dans le papier. Cache froid : encre
-  // violette. Le halo devient un léger bavé d'encre. Même géométrie que le sombre.
+  // Light "Ink" theme: the head is a drop of navy ink that writes its cell, the
+  // trail dries to teal and sinks into the paper. Cold cache: violet ink. The glow
+  // becomes a slight ink bleed. Same geometry as the dark theme.
   const paper = vec3(0.945, 0.925, 0.882)
   const navy = vec3(0.059, 0.165, 0.267)
   const teal = vec3(0.106, 0.475, 0.494)

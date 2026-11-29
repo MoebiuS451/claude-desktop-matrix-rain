@@ -1,55 +1,66 @@
+English | [Français](README.fr.md)
+
 # matrix-rain
 
-![Thème sombre et thème clair « Encre »](docs/preview.png)
+![Dark theme and light "Ink" theme](docs/preview.png)
 
-Mod pour l'app Claude (Claude Code, desktop et mobile) : thème sombre vert phosphore et pluie numérique animée en fond d'écran.
+A mod for the Claude app (Claude Code, desktop and mobile): a dark phosphor-green theme with animated
+digital rain in the background.
 
-- Sur desktop, la pluie tourne sur le GPU : grille de glyphes fixe, têtes blanches qui descendent en écrivant, traînée qui s'éteint sur place, halo, colonnes qui s'écartent sous la souris et onde lumineuse à chaque clic.
-- Sur mobile, en mouvement réduit ou si le GPU ne suit pas, une version SVG plus légère prend le relais.
-- Le terminal et les extensions d'éditeur n'affichent pas de thème.
+- On desktop the rain runs on the GPU: a fixed glyph grid, white heads that write as they fall, a trail that
+  fades in place, a glow, columns that part under the mouse and a ripple of light on each click.
+- On mobile, with reduced motion, or when the GPU cannot keep up, a lighter SVG version takes over.
+- The terminal and editor extensions draw no theme.
 
-## Installation
+## Install
 
-Prérequis : Claude Code (app desktop ou CLI). Le dépôt est public : aucun compte GitHub ni connexion requis pour installer.
+Requirements: Claude Code (desktop app or CLI). The repository is public: no GitHub account or sign-in is
+needed to install.
 
-Dans un terminal (PowerShell sous Windows, shell sous macOS ou Linux) :
+In a terminal (PowerShell on Windows, a shell on macOS or Linux):
 
-1. Ajouter la marketplace :
+1. Add the marketplace:
 
 ```
 claude plugin marketplace add MoebiuS451/matrix-rain
 ```
 
-2. Installer le plugin (portée utilisateur) :
+2. Install the plugin (user scope):
 
 ```
 claude plugin install matrix-rain@matrix-rain
 ```
 
-3. Vérifier :
+3. Check:
 
 ```
 claude plugin list
 ```
 
-Résultat attendu : `matrix-rain@matrix-rain`, `Scope: user`, `Status: enabled`.
+Expected: `matrix-rain@matrix-rain`, `Scope: user`, `Status: enabled`.
 
-4. Fermer complètement l'application Claude (icône de la zone de notification comprise), puis la rouvrir. Chaque fil garde la version du plugin chargée à son démarrage : un fil ouvert avant l'installation ne change pas.
+4. Quit the Claude app completely (including its notification-area icon), then reopen it. Each thread keeps
+   the plugin version loaded when it started: a thread opened before the install does not change.
 
-### Mise à jour
+### Update
 
 ```
 claude plugin marketplace update matrix-rain
 claude plugin update matrix-rain@matrix-rain
 ```
 
-Puis redémarrer l'application (étape 4).
+Then restart the app (step 4).
 
-Le bouton **Update** de la page du plugin (app desktop, Settings) compare la version installée à la copie locale du catalogue de la marketplace, pas à GitHub : il reste grisé tant que ce catalogue n'a pas été rafraîchi (`claude plugin marketplace update matrix-rain`). Une nouvelle version n'est détectée que si le champ `version` de `.claude-plugin/plugin.json` change.
+The **Update** button on the plugin's page (desktop app, Settings) compares the installed version with the
+local copy of the marketplace catalogue, not with GitHub: it stays greyed out until that catalogue is
+refreshed (`claude plugin marketplace update matrix-rain`). A new version is only detected when the
+`version` field of `.claude-plugin/plugin.json` changes.
 
-### Mise à jour automatique
+### Automatic updates
 
-Claude Code ne rafraîchit d'office que les marketplaces officielles d'Anthropic ; pour une marketplace tierce comme celle-ci, la mise à jour automatique est désactivée par défaut. Pour l'activer, dans `~/.claude/settings.json` (`%USERPROFILE%\.claude\settings.json` sous Windows) :
+Claude Code only refreshes Anthropic's official marketplaces on its own; for a third-party marketplace like
+this one, automatic updates are off by default. To turn them on, in `~/.claude/settings.json`
+(`%USERPROFILE%\.claude\settings.json` on Windows):
 
 ```json
 {
@@ -65,82 +76,105 @@ Claude Code ne rafraîchit d'office que les marketplaces officielles d'Anthropic
 }
 ```
 
-- `autoUpdate: true` active la mise à jour pour cette marketplace (équivalent du réglage **auto-update** de l'onglet Marketplaces de `/plugin`, dans une session terminal).
-- `FORCE_AUTOUPDATE_PLUGINS` est nécessaire avec l'app desktop : elle lance Claude Code avec `DISABLE_AUTOUPDATER=1`, qui coupe aussi la mise à jour automatique des plugins ; cette variable la rétablit pour les plugins seulement.
-- Fusionner ces clés avec celles déjà présentes dans le fichier, sans le remplacer.
-- La mise à jour passe dans une session interactive, dans les dix minutes qui suivent le premier message ; la nouvelle version se charge au démarrage suivant de l'application.
+- `autoUpdate: true` turns updates on for this marketplace (the same as the **auto-update** setting in the
+  Marketplaces tab of `/plugin`, in a terminal session).
+- `FORCE_AUTOUPDATE_PLUGINS` is needed with the desktop app: it starts Claude Code with
+  `DISABLE_AUTOUPDATER=1`, which also turns off plugin auto-updates; this variable brings them back for plugins
+  only.
+- Merge these keys with the ones already in the file; do not replace it.
+- The update runs in an interactive session within ten minutes of the first message; the new version loads
+  the next time the app starts.
 
-Référence : [Plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces) et [Discover plugins](https://code.claude.com/docs/en/discover-plugins).
+Reference: [Plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces) and
+[Discover plugins](https://code.claude.com/docs/en/discover-plugins).
 
-### Désinstallation
+### Uninstall
 
 ```
 claude plugin uninstall matrix-rain@matrix-rain
 ```
 
-Auteur : Olivier BERTHIER Msc (MoebiuS451).
+Author: Olivier BERTHIER Msc (MoebiuS451).
 
-Licence MIT : voir le fichier `LICENSE`.
+MIT licence: see the `LICENSE` file.
 
-## Réglages
+## Settings
 
-| Réglage | Valeurs | Par défaut |
+| Setting | Values | Default |
 | :-- | :-- | :-- |
-| `theme` | `sombre` (vert phosphore sur noir), `clair` (« Encre », encre sur papier) | `sombre` |
-| `density` | `tres-dense` (5 pt), `dense` (7 pt), `normale` (9 pt), `grande` (13 pt) — selon la résolution de l'écran | `dense` |
-| `speed` | `lente`, `normale`, `rapide` | `normale` |
-| `trail` | `courte`, `normale`, `longue` | `normale` |
-| `glow` | `aucun`, `doux`, `normal`, `fort` | `normal` |
+| `theme` | `dark` (phosphor green on black), `light` ("Ink", ink on paper) | `dark` |
+| `density` | `very-dense` (5 pt), `dense` (7 pt), `normal` (9 pt), `wide` (13 pt), for your screen's resolution | `dense` |
+| `speed` | `slow`, `normal`, `fast` | `normal` |
+| `trail` | `short`, `normal`, `long` | `normal` |
+| `glow` | `none`, `soft`, `normal`, `strong` | `normal` |
 | `pointer` | `true` / `false` | `true` |
-| `gauge` | `true` / `false` — jauge de contexte en ligne vivante | `true` |
+| `gauge` | `true` / `false`: context gauge drawn as a live line | `true` |
 
-### Thème clair « Encre »
+Upgrading from 0.6.0 or earlier: the setting values were French (`sombre`, `clair`, `tres-dense`, `normale`,
+`lente`…). Claude Code treats a stored value that is no longer listed as unset, so those settings fall back to
+their defaults until you set them again with `claude plugin configure matrix-rain@matrix-rain`.
 
-`theme: clair` remplace le terminal vert phosphore par de l'encre sur papier : fond blanc cassé, texte bleu marine, titres en serif. La pluie garde son mouvement mais change de geste : chaque tête est une goutte d'encre marine qui écrit sa case, puis la trace sèche en bleu canard et se fond dans le papier. Un voile clair passe sur la pluie pour que le texte reste au premier plan (texte principal à 12,7:1 sur la page).
+### Light "Ink" theme
 
-| Élément | Sombre | Clair « Encre » |
+`theme: light` replaces the phosphor-green terminal with ink on paper: an off-white background, navy text and
+serif headings. The rain keeps its motion but changes its gesture: each head is a drop of navy ink that writes
+its cell, then the mark dries to teal and sinks into the paper. A light veil passes over the rain so the text
+stays in front (main text at 12.7:1 on the page).
+
+| Element | Dark | Light "Ink" |
 | :-- | :-- | :-- |
-| Fond | noir vert `#040a06` | papier `#ece6d9` |
-| Texte | vert pâle `#d2f7da` | bleu marine `#13233a` |
-| Tête de goutte | blanc | encre marine `#0f2a44` |
-| Traînée | vert `#3dff8f` | bleu canard `#1b797e` |
-| Cache froid | cyan | encre violette `#5a4fa0` |
-| Jauge | vert, ambre, rouge | les mêmes, foncés pour le papier |
+| Background | green black `#040a06` | paper `#ece6d9` |
+| Text | pale green `#d2f7da` | navy `#13233a` |
+| Drop head | white | navy ink `#0f2a44` |
+| Trail | green `#3dff8f` | teal `#1b797e` |
+| Cold cache | cyan | violet ink `#5a4fa0` |
+| Gauge | green, amber, red | the same, darkened for paper |
 
-### Jauge de contexte
+### Context gauge
 
-La pluie finit sa chute sur une ligne de glyphes vivants, tout en bas de l'écran ; chaque goutte qui l'atteint y laisse un éclat lumineux. La ligne se densifie à mesure que le contexte du fil se remplit : 15 % des cases à vide, toutes au seuil. Le remplissage se mesure contre le **seuil de relance** du fil, pas contre la fenêtre complète : ~250K tokens pour Opus, ~200K pour Sonnet, 70 % de la fenêtre pour Haiku, 75 % pour un autre modèle.
+The rain lands on a line of live glyphs at the very bottom of the screen; each drop that reaches it leaves a
+flash. The line fills in as the thread's context fills: 15% of its cells when empty, all of them at the
+threshold. The fill is measured against the thread's **relaunch threshold**, not the whole window: ~250K tokens
+for Opus, ~200K for Sonnet, 70% of the window for Haiku, 75% for any other model.
 
-- Vert sous 60 % du seuil, jaune ambré de 60 à 100 %, rouge au-delà, avec une pulsation lente.
-- Au seuil (rouge), une seconde ligne moyennement dense apparaît au-dessus et se remplit au-delà : c'est le moment de relancer le fil ou de compacter.
-- Mise à jour à la fin de chaque tour ; rien avant la première réponse ni juste après une compaction.
+- Green under 60% of the threshold, amber from 60 to 100%, red past it, with a slow pulse.
+- At the threshold (red), a second, half-dense line appears above it and fills in past it: time to relaunch
+  the thread or compact.
+- Updated at the end of each turn; nothing before the first reply or right after a compaction.
 
-### Cache froid
+### Cold cache
 
-Quand le fil reste plus d'une heure sans requête (durée de vie du cache de prompt), la pluie passe du vert au **cyan** (de bleu canard au **violet** en thème clair) : la prochaine réponse relira tout le contexte au prix fort. Elle redevient verte dès la requête suivante. Un fil rouvert après une longue pause s'affiche cyan d'emblée.
+When the thread goes more than an hour without a request (the prompt cache's lifetime), the rain turns from
+green to **cyan** (from teal to **violet** in the light theme): the next reply will re-read the whole context
+at full price. It turns green again with the next request. A thread reopened after a long pause shows cyan at
+once.
 
-- Sur desktop seulement : la version SVG de secours n'a pas de jauge.
+- Desktop only: the fallback SVG version has no gauge.
 
-Réglages : `claude plugin configure matrix-rain@matrix-rain` affiche les options et leur état. Les dialogues `/plugin` ne sont pas disponibles dans les sessions de l'app desktop. Toutes les options sont facultatives : sans réglage, les valeurs par défaut s'appliquent.
+Settings: `claude plugin configure matrix-rain@matrix-rain` lists the options and their state. The `/plugin`
+dialogs are not available in desktop app sessions. Every option is optional: unset, the defaults apply.
 
-## Ce que le mod modifie
+## What the mod changes
 
-Le mod est un module de hooks (`hooks/register.tsx`). Il ne lit ni n'écrit aucun fichier, ne lance aucun programme, n'envoie rien sur le réseau et ne touche ni aux prompts, ni aux réponses, ni aux appels d'outils.
+The mod is a hooks module (`hooks/register.tsx`). It reads and writes no file, runs no program, sends nothing
+over the network and touches neither prompts, replies nor tool calls.
 
-| Hook | Effet |
+| Hook | Effect |
 | :-- | :-- |
-| `session.start` | Applique le thème choisi, sombre ou clair (couleurs, fond, style des messages) ; mesure le contexte pour la jauge ; relit l'heure de la dernière requête du fil et efface celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. Affiche une notification si le desktop ne peut pas dessiner la pluie, et un message dans la ligne d'état si le thème n'est pas appliqué. |
-| `ui.render` (`Backdrop`) | Dessine la pluie en fond d'écran (desktop et mobile) ; ailleurs, laisse le fond par défaut. |
-| `turn.step` | Note l'heure de chaque requête du fil principal (pas des sous-agents), pour le passage au cyan. |
-| `classic.SessionStart` | À la reprise ou à la duplication d'un fil, lit le temps écoulé depuis la dernière réponse, fourni par l'application. |
-| `session.measure` | Met à jour la jauge quand le contexte du fil change (si `gauge` est activé). |
+| `session.start` | Applies the chosen theme, dark or light (colours, background, message style); measures the context for the gauge; reads back the thread's last request time and deletes those older than three days; checks every 30 s whether the cache is cold. Shows a notification if the desktop cannot draw the rain, and a status-line message if the theme is not applied. |
+| `ui.render` (`Backdrop`) | Draws the rain in the background (desktop and mobile); elsewhere, leaves the default background. |
+| `turn.step` | Notes the time of each main-thread request (not subagents'), for the switch to cyan. |
+| `classic.SessionStart` | When a thread is resumed or forked, reads the time since its last reply, given by the app. |
+| `session.measure` | Updates the gauge when the thread's context changes (if `gauge` is on). |
 
-Seule donnée conservée entre les sessions : l'heure de la dernière requête de chaque fil (clé `last:<identifiant du fil>` dans le stockage du plugin), effacée après trois jours sans activité.
+The only data kept between sessions: the time of each thread's last request (key `last:<thread id>` in the
+plugin's storage), deleted after three days without activity.
 
-## Régénérer la scène SVG de secours
+## Regenerate the fallback SVG scene
 
 ```
 node gen-rain.mjs hooks/scene.ts 0.54
 ```
 
-Écrit les deux scènes (sombre et claire, même disposition). Le second argument est la part des colonnes dessinées ; chaque scène doit rester sous 131 072 caractères.
+Writes both scenes (dark and light, same layout). The second argument is the share of columns drawn; each
+scene must stay under 131,072 characters.

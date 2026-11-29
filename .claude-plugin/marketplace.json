@@ -1,6 +1,6 @@
 {
   "name": "matrix-rain",
-  "description": "Marketplace du plugin matrix-rain : thème vert phosphore avec pluie numérique animée et jauge de contexte pour l'app Claude.",
+  "description": "Marketplace for the matrix-rain plugin: a phosphor-green theme with animated digital rain and a context gauge for the Claude app.",
   "owner": { "name": "MoebiuS451" },
   "plugins": [{ "name": "matrix-rain", "source": "./" }]
 }

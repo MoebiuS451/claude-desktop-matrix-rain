@@ -3,7 +3,7 @@ import type { Register, ThemeSetArgs } from 'claude-code'
 import { makeColors } from './make-colors.js'
 import { RAIN_SCENE, RAIN_SCENE_LIGHT } from './scene'
 
-// Terminal vert phosphore : thème sombre uniquement.
+// Phosphor-green terminal: dark theme only.
 const { theme, problems } = makeColors({
   label: 'Digital rain',
   only: 'dark',
@@ -38,11 +38,11 @@ const LOOK: ThemeSetArgs = {
   },
 }
 
-// Thème clair « Encre » : encre marine sur papier blanc cassé. La pluie écrit à
-// l'encre (tête marine, traînée bleu canard qui sèche dans le papier) ; cache froid
-// en encre violette. Les surfaces sont teintées papier, le texte est bleu marine.
+// Light "Ink" theme: navy ink on off-white paper. The rain writes in ink (navy
+// head, teal trail that dries into the paper); a cold cache turns it violet. The
+// surfaces are paper-tinted and the text is navy.
 const INK = makeColors({
-  label: 'Encre',
+  label: 'Ink',
   only: 'light',
   roles: { accent: '#1b797e', danger: '#b3362c', success: '#2f7d4f', warning: '#946112', pro: '#5a4fa0' },
   light: {
@@ -84,14 +84,14 @@ const LOOK_LIGHT: ThemeSetArgs = {
   },
 }
 
-// 5 pt est le minimum accepté par le shader (borne colw de rain-shader.ts).
-const DENSITY: Record<string, number> = { 'tres-dense': 5, dense: 7, normale: 9, grande: 13 }
-const SPEED: Record<string, number> = { lente: 0.7, normale: 1, rapide: 1.4 }
-const TRAIL: Record<string, number> = { courte: 0.6, normale: 1, longue: 1.6 }
-const GLOW: Record<string, number> = { aucun: 0, doux: 0.6, normal: 1, fort: 1.6 }
+// 5 pt is the shader's minimum (the colw bound in rain-shader.ts).
+const DENSITY: Record<string, number> = { 'very-dense': 5, dense: 7, normal: 9, wide: 13 }
+const SPEED: Record<string, number> = { slow: 0.7, normal: 1, fast: 1.4 }
+const TRAIL: Record<string, number> = { short: 0.6, normal: 1, long: 1.6 }
+const GLOW: Record<string, number> = { none: 0, soft: 0.6, normal: 1, strong: 1.6 }
 
-// Seuil de relance du fil (doctrine roll-thread), pas la fenêtre complète :
-// Opus ~250K, Sonnet ~200K, Haiku 70 % ; autre modèle 75 % de la fenêtre.
+// The thread's relaunch threshold (roll-thread doctrine), not the whole window:
+// Opus ~250K, Sonnet ~200K, Haiku 70%; any other model 75% of the window.
 function relaunchAt(model: string, window: number): number {
   const m = model.toLowerCase()
   const at = m.includes('opus') ? 250_000 : m.includes('sonnet') ? 200_000 : m.includes('haiku') ? window * 0.7 : window * 0.75
@@ -103,7 +103,7 @@ export const register: Register = (on, options) => {
     typeof key === 'string' ? (table[key] ?? fallback) : fallback
 
   const gaugeOn = options.gauge !== false
-  const light = options.theme === 'clair'
+  const light = options.theme === 'light'
   const look = light ? LOOK_LIGHT : LOOK
   const base = light ? BASE_LIGHT : BASE
   const colorProblems = light ? INK.problems : problems
@@ -119,8 +119,8 @@ export const register: Register = (on, options) => {
     gauge: gaugeOn ? 1 : 0,
   }
 
-  // Remplissage rapporté au seuil de relance : 0 à 1, au-delà 1 à 1,2.
-  // Pas de chiffre avant la première réponse ni juste après une compaction : 0.
+  // Fill against the relaunch threshold: 0 to 1, then 1 to 1.2 past it.
+  // No figure before the first reply or right after a compaction: 0.
   let fill = 0
 
   const measure = async (
@@ -133,15 +133,15 @@ export const register: Register = (on, options) => {
     return moved
   }
 
-  // Cache froid : plus de requête du fil principal depuis la durée de vie du
-  // cache (1 h dans les sessions observées). La pluie passe alors au cyan.
-  // L'heure de la dernière requête est gardée par session dans `$.store`, pour
-  // qu'un fil rouvert après une longue pause s'affiche froid d'emblée.
+  // Cold cache: no main-thread request for the cache's lifetime (1 h in the
+  // sessions observed). The rain then turns cyan. The last request's time is
+  // kept per session in `$.store`, so a thread reopened after a long pause shows
+  // cold at once.
   const CACHE_TTL = 3_600_000
   const KEEP = 3 * 86_400_000
   let lastAt: number | undefined
   let cold = 0
-  // Vrai si l'état du cache a changé (le dessin est alors à refaire).
+  // True when the cache state changed (the drawing must be redone).
   const flip = (next: number): boolean => {
     const moved = next !== cold
     cold = next
@@ -163,8 +163,8 @@ export const register: Register = (on, options) => {
     return yield* next(e)
   })
 
-  // Fil repris ou dupliqué : l'app dit depuis combien de temps il n'a pas répondu,
-  // même s'il a tourné avant l'installation du mod.
+  // A resumed or forked thread: the app says how long since its last reply,
+  // even when it ran before the mod was installed.
   on('classic.SessionStart', async ($, e, next) => {
     const r = await next(e)
     try {
@@ -205,7 +205,7 @@ export const register: Register = (on, options) => {
       if (lastAt === undefined && typeof stored === 'number') {
         lastAt = stored
       }
-      // Ménage : on oublie les sessions sans requête depuis trois jours.
+      // Housekeeping: forget sessions with no request for three days.
       for (const key of await $.store.keys()) {
         const at = key.startsWith('last:') ? await $.store.get(key) : undefined
         if (typeof at === 'number' && now - at > KEEP) {
@@ -235,7 +235,7 @@ export const register: Register = (on, options) => {
     try {
       set = await $.theme.set(look)
     } catch (error) {
-      // Build sans `style`, ou valeur refusée : thème sans restyle des messages.
+      // A build without `style`, or a refused value: theme without message restyling.
       $.ui.log(String(error))
       set = await $.theme.set(base)
     }
@@ -254,14 +254,14 @@ export const register: Register = (on, options) => {
 
     const { Shader, Svg } = $.ui.resolve(e)
 
-    // Le shader joue sur desktop ; le Svg prend le relais sur mobile,
-    // en mouvement réduit, ou si le shader est refusé.
+    // The shader plays on desktop; the Svg takes over on mobile, with reduced
+    // motion, or when the shader is refused.
     return (
       <Shader module="./rain-shader.ts" values={{ ...tuning, fill, state: cold + (light ? 2 : 0) }}>
         {light ? (
-          <Svg source={RAIN_SCENE_LIGHT} alt="Colonnes de glyphes à l'encre bleue qui s'écrivent puis s'effacent" isInteractive />
+          <Svg source={RAIN_SCENE_LIGHT} alt="Columns of blue-ink glyphs that write themselves, then fade" isInteractive />
         ) : (
-          <Svg source={RAIN_SCENE} alt="Colonnes de glyphes verts qui s'allument et s'éteignent" isInteractive />
+          <Svg source={RAIN_SCENE} alt="Columns of green glyphs that light up and fade out" isInteractive />
         )}
       </Shader>
     )

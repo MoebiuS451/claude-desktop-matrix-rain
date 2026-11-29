@@ -1,55 +1,55 @@
 {
   "name": "matrix-rain",
-  "version": "0.6.0",
-  "description": "Pluie numérique animée en fond (app desktop et mobile) : thème sombre vert phosphore, ou thème clair « Encre » (encre marine sur papier).",
+  "version": "0.6.1",
+  "description": "Animated digital rain behind the Claude app (desktop and mobile): a dark phosphor-green theme, or a light \"Ink\" theme (navy ink on paper).",
   "author": { "name": "Olivier BERTHIER Msc" },
   "license": "MIT",
   "userConfig": {
     "theme": {
       "type": "string",
-      "title": "Thème",
-      "description": "sombre : vert phosphore sur noir. clair : « Encre », encre marine et bleu canard sur papier blanc cassé, texte bleu marine.",
-      "options": ["sombre", "clair"],
-      "default": "sombre"
+      "title": "Theme",
+      "description": "dark: phosphor green on black. light: \"Ink\", navy and teal ink on off-white paper, navy text.",
+      "options": ["dark", "light"],
+      "default": "dark"
     },
     "density": {
       "type": "string",
-      "title": "Densité des colonnes",
-      "description": "Largeur des colonnes : tres-dense (5 pt), dense (7 pt), normale (9 pt), grande (13 pt). À choisir selon la résolution de l'écran.",
-      "options": ["tres-dense", "dense", "normale", "grande"],
+      "title": "Column density",
+      "description": "Column width: very-dense (5 pt), dense (7 pt), normal (9 pt), wide (13 pt). Pick it for your screen's resolution.",
+      "options": ["very-dense", "dense", "normal", "wide"],
       "default": "dense"
     },
     "speed": {
       "type": "string",
-      "title": "Vitesse de chute",
-      "description": "Vitesse des têtes qui descendent.",
-      "options": ["lente", "normale", "rapide"],
-      "default": "normale"
+      "title": "Fall speed",
+      "description": "How fast the heads fall.",
+      "options": ["slow", "normal", "fast"],
+      "default": "normal"
     },
     "trail": {
       "type": "string",
-      "title": "Longueur des traînées",
-      "description": "Durée d'extinction des caractères derrière la tête.",
-      "options": ["courte", "normale", "longue"],
-      "default": "normale"
+      "title": "Trail length",
+      "description": "How long glyphs take to fade behind the head.",
+      "options": ["short", "normal", "long"],
+      "default": "normal"
     },
     "glow": {
       "type": "string",
-      "title": "Halo",
-      "description": "Intensité du halo autour des caractères.",
-      "options": ["aucun", "doux", "normal", "fort"],
+      "title": "Glow",
+      "description": "Strength of the glow around the glyphs.",
+      "options": ["none", "soft", "normal", "strong"],
       "default": "normal"
     },
     "pointer": {
       "type": "boolean",
-      "title": "Réaction au pointeur",
-      "description": "Les colonnes s'écartent sous la souris et un clic lance une onde.",
+      "title": "Pointer reaction",
+      "description": "Columns part under the mouse and a click sends a ripple.",
       "default": true
     },
     "gauge": {
       "type": "boolean",
-      "title": "Jauge de contexte",
-      "description": "La pluie finit sa chute sur une ligne vivante en bas de l'écran, qui se densifie et passe du vert à l'ambre puis au rouge à mesure que le contexte approche du seuil de relance du fil (Opus ~250K, Sonnet ~200K, Haiku 70 %).",
+      "title": "Context gauge",
+      "description": "The rain lands on a live line at the bottom of the screen that fills in and turns from green to amber to red as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70%).",
       "default": true
     }
   }
