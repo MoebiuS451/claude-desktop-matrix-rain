@@ -130,11 +130,11 @@ Réglages : `claude plugin configure matrix-rain@matrix-rain` affiche les option
 
 ## Ce que le mod modifie
 
-Le mod est un module de hooks (`hooks/register.tsx`). Il ne lit ni n'écrit aucun fichier, ne lance aucun programme, n'envoie rien sur le réseau et ne touche ni aux prompts, ni aux réponses, ni aux appels d'outils.
+Le mod est un module de hooks (`hooks/register.tsx`). Il n'écrit aucun fichier et n'en lit aucun, sauf l'heure de modification du transcript du fil (repli pour le cache froid, jamais son contenu) ; il ne lance aucun programme, n'envoie rien sur le réseau et ne touche ni aux prompts, ni aux réponses, ni aux appels d'outils.
 
 | Hook | Effet |
 | :-- | :-- |
-| `session.start` | Applique le thème choisi, sombre ou clair (couleurs, fond, style des messages) ; mesure le contexte pour la jauge ; relit l'heure de la dernière requête du fil et efface celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. Affiche une notification si le desktop ne peut pas dessiner la pluie, et un message dans la ligne d'état si le thème n'est pas appliqué. |
+| `session.start` | Applique le thème choisi, sombre ou clair (couleurs, fond, style des messages) ; mesure le contexte pour la jauge ; relit l'heure de la dernière requête du fil (à défaut, l'heure de modification de son propre transcript, jamais son contenu) et efface celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. Affiche une notification si le desktop ne peut pas dessiner la pluie, et un message dans la ligne d'état si le thème n'est pas appliqué. |
 | `ui.render` (`Backdrop`) | Dessine la pluie en fond d'écran (desktop) ; ailleurs, laisse le fond par défaut. |
 | `turn.step` | Note l'heure de chaque requête du fil principal (pas des sous-agents), pour le passage au cyan. |
 | `classic.SessionStart` | À la reprise ou à la duplication d'un fil, lit le temps écoulé depuis la dernière réponse, fourni par l'application. |

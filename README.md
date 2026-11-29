@@ -158,12 +158,12 @@ dialogs are not available in desktop app sessions. Every option is optional: uns
 
 ## What the mod changes
 
-The mod is a hooks module (`hooks/register.tsx`). It reads and writes no file, runs no program, sends nothing
+The mod is a hooks module (`hooks/register.tsx`). It writes no file and reads none but the last-modified time of the thread's own transcript (cold-cache fallback, never the content); it runs no program, sends nothing
 over the network and touches neither prompts, replies nor tool calls.
 
 | Hook | Effect |
 | :-- | :-- |
-| `session.start` | Applies the chosen theme, dark or light (colours, background, message style); measures the context for the gauge; reads back the thread's last request time and deletes those older than three days; checks every 30 s whether the cache is cold. Shows a notification if the desktop cannot draw the rain, and a status-line message if the theme is not applied. |
+| `session.start` | Applies the chosen theme, dark or light (colours, background, message style); measures the context for the gauge; reads back the thread's last request time (for a thread with none recorded, the last-modified time of its own transcript, never the content) and deletes those older than three days; checks every 30 s whether the cache is cold. Shows a notification if the desktop cannot draw the rain, and a status-line message if the theme is not applied. |
 | `ui.render` (`Backdrop`) | Draws the rain in the background (desktop); elsewhere, leaves the default background. |
 | `turn.step` | Notes the time of each main-thread request (not subagents'), for the switch to cyan. |
 | `classic.SessionStart` | When a thread is resumed or forked, reads the time since its last reply, given by the app. |

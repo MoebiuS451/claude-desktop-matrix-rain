@@ -1,6 +1,6 @@
 {
   "name": "matrix-rain",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Animated digital rain behind the Claude app (desktop and mobile): a dark phosphor-green theme, or a light \"Ink\" theme (navy ink on paper).",
   "author": { "name": "Olivier BERTHIER Msc" },
   "license": "MIT",
