@@ -4,10 +4,11 @@
 
 ![Thème sombre et thème clair « Encre »](docs/preview.png)
 
-Mod pour l'app Claude (Claude Code, desktop et mobile) : thème sombre vert phosphore et pluie numérique animée en fond d'écran.
+Mod pour l'app Claude Code desktop : thème sombre vert phosphore et pluie numérique animée en fond d'écran.
 
 - Sur desktop, la pluie tourne sur le GPU : grille de glyphes fixe, têtes blanches qui descendent en écrivant, traînée qui s'éteint sur place, halo, colonnes qui s'écartent sous la souris et onde lumineuse à chaque clic.
-- Sur mobile, en mouvement réduit ou si le GPU ne suit pas, une version SVG plus légère prend le relais.
+- En mouvement réduit, ou si le GPU ne suit pas, une version SVG plus légère prend le relais.
+- Non pris en charge sur téléphone : l'app Claude pour iPhone ne peut pas installer de plugin, et le mod n'a pas été vu affiché sur smartphone.
 - Le terminal et les extensions d'éditeur n'affichent pas de thème.
 
 ## Installation
@@ -134,7 +135,7 @@ Le mod est un module de hooks (`hooks/register.tsx`). Il ne lit ni n'écrit aucu
 | Hook | Effet |
 | :-- | :-- |
 | `session.start` | Applique le thème choisi, sombre ou clair (couleurs, fond, style des messages) ; mesure le contexte pour la jauge ; relit l'heure de la dernière requête du fil et efface celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. Affiche une notification si le desktop ne peut pas dessiner la pluie, et un message dans la ligne d'état si le thème n'est pas appliqué. |
-| `ui.render` (`Backdrop`) | Dessine la pluie en fond d'écran (desktop et mobile) ; ailleurs, laisse le fond par défaut. |
+| `ui.render` (`Backdrop`) | Dessine la pluie en fond d'écran (desktop) ; ailleurs, laisse le fond par défaut. |
 | `turn.step` | Note l'heure de chaque requête du fil principal (pas des sous-agents), pour le passage au cyan. |
 | `classic.SessionStart` | À la reprise ou à la duplication d'un fil, lit le temps écoulé depuis la dernière réponse, fourni par l'application. |
 | `session.measure` | Met à jour la jauge quand le contexte du fil change (si `gauge` est activé). |

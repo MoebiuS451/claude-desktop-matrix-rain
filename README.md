@@ -4,12 +4,14 @@ English | [Français](README.fr.md)
 
 ![Dark theme and light "Ink" theme](docs/preview.png)
 
-A mod for the Claude app (Claude Code, desktop and mobile): a dark phosphor-green theme with animated
-digital rain in the background.
+A mod for the Claude Code desktop app: a dark phosphor-green theme with animated digital rain in the
+background.
 
 - On desktop the rain runs on the GPU: a fixed glyph grid, white heads that write as they fall, a trail that
   fades in place, a glow, columns that part under the mouse and a ripple of light on each click.
-- On mobile, with reduced motion, or when the GPU cannot keep up, a lighter SVG version takes over.
+- With reduced motion, or when the GPU cannot keep up, a lighter SVG version takes over.
+- Not supported on phones: the Claude app for iPhone cannot install plugins, and the mod was observed not
+  to display on a smartphone.
 - The terminal and editor extensions draw no theme.
 
 ## Install
@@ -162,7 +164,7 @@ over the network and touches neither prompts, replies nor tool calls.
 | Hook | Effect |
 | :-- | :-- |
 | `session.start` | Applies the chosen theme, dark or light (colours, background, message style); measures the context for the gauge; reads back the thread's last request time and deletes those older than three days; checks every 30 s whether the cache is cold. Shows a notification if the desktop cannot draw the rain, and a status-line message if the theme is not applied. |
-| `ui.render` (`Backdrop`) | Draws the rain in the background (desktop and mobile); elsewhere, leaves the default background. |
+| `ui.render` (`Backdrop`) | Draws the rain in the background (desktop); elsewhere, leaves the default background. |
 | `turn.step` | Notes the time of each main-thread request (not subagents'), for the switch to cyan. |
 | `classic.SessionStart` | When a thread is resumed or forked, reads the time since its last reply, given by the app. |
 | `session.measure` | Updates the gauge when the thread's context changes (if `gauge` is on). |
