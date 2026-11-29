@@ -17,7 +17,7 @@
       "title": "Column density",
       "description": "Column width: very-dense (5 pt), dense (7 pt), normal (9 pt), wide (13 pt). Pick it for your screen's resolution.",
       "options": ["very-dense", "dense", "normal", "wide"],
-      "default": "dense"
+      "default": "very-dense"
     },
     "speed": {
       "type": "string",

@@ -103,7 +103,7 @@ MIT licence: see the `LICENSE` file.
 | Setting | Values | Default |
 | :-- | :-- | :-- |
 | `theme` | `dark` (phosphor green on black), `light` ("Ink", ink on paper) | `dark` |
-| `density` | `very-dense` (5 pt), `dense` (7 pt), `normal` (9 pt), `wide` (13 pt), for your screen's resolution | `dense` |
+| `density` | `very-dense` (5 pt), `dense` (7 pt), `normal` (9 pt), `wide` (13 pt), for your screen's resolution | `very-dense` |
 | `speed` | `slow`, `normal`, `fast` | `normal` |
 | `trail` | `short`, `normal`, `long` | `normal` |
 | `glow` | `none`, `soft`, `normal`, `strong` | `normal` |

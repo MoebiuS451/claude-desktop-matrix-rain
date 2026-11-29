@@ -89,7 +89,7 @@ Licence MIT : voir le fichier `LICENSE`.
 | Réglage | Valeurs | Par défaut |
 | :-- | :-- | :-- |
 | `theme` | `dark` (vert phosphore sur noir), `light` (« Encre », encre sur papier) | `dark` |
-| `density` | `very-dense` (5 pt), `dense` (7 pt), `normal` (9 pt), `wide` (13 pt) — selon la résolution de l'écran | `dense` |
+| `density` | `very-dense` (5 pt), `dense` (7 pt), `normal` (9 pt), `wide` (13 pt) — selon la résolution de l'écran | `very-dense` |
 | `speed` | `slow`, `normal`, `fast` | `normal` |
 | `trail` | `short`, `normal`, `long` | `normal` |
 | `glow` | `none`, `soft`, `normal`, `strong` | `normal` |

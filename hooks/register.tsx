@@ -108,7 +108,7 @@ export const register: Register = (on, options) => {
   const base = light ? BASE_LIGHT : BASE
   const colorProblems = light ? INK.problems : problems
 
-  const colw = pickNum(DENSITY, options.density, 7)
+  const colw = pickNum(DENSITY, options.density, 5)
 
   const tuning = {
     colw,
