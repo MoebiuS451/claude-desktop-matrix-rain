@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.7.0-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.7.1-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#installation)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2f7d4f.svg)](#clair-et-sombre)
 
@@ -29,9 +29,13 @@ Le README anglais fait foi ; celui-ci en est la traduction.
 
 ## La conversation sur la pluie
 
-Maquettes du fil, mode sur auto, sur un vrai rendu de la pluie, cache chaud puis froid (la mise en page réelle de l'app diffère dans le détail) :
+Maquettes du fil dans chaque charte, sur un vrai rendu de la pluie (la mise en page réelle de l'app diffère dans le détail). En haut, les trois chartes sombres sur la pluie verte : **phosphor** (défaut), operator, amber. En bas, les trois claires sur la pluie d'encre : **ink** (défaut), ledger, manila.
 
-![Le fil en mode sombre et en mode clair « Ink », cache chaud puis cache froid](docs/mockup-palettes.png?v=2026-12-01)
+![Les trois chartes sombres (phosphor, operator, amber) et les trois claires (ink, ledger, manila)](docs/mockup-palettes.png?v=2026-12-01b)
+
+Le cache froid, avec les chartes par défaut : la pluie vire au cyan en sombre, au violet en clair.
+
+![Le cache froid en sombre et en clair](docs/mockup-cold.png?v=2026-12-01b)
 
 Les quatre réglages du verre, de `transparent` à `frosted`, en sombre et en clair :
 
@@ -125,7 +129,9 @@ Deux voies pour les changer :
 
 | Réglage (nom de commande) | Valeurs (défaut en gras) | Effet |
 | :-- | :-- | :-- |
-| Mode (`mode`) | **auto**, dark, light | auto suit le mode clair ou sombre de l'app. dark (vert phosphore sur noir) ou light (« Ink ») impose ce mode à l'app et teinte le verre. |
+| Charte sombre (`night`) | **phosphor**, operator, amber | Le fil en mode sombre. phosphor : vert-noir, texte et accent vert phosphore. operator : graphite neutre, texte blanc froid, accent menthe discret. amber : un terminal ambre chaud à côté de la pluie verte. |
+| Charte claire (`paper`) | **ink**, ledger, manila | Le fil en mode clair. ink : papier blanc cassé, texte marine, accent bleu canard. ledger : papier de registre vert pâle, accent vert bouteille. manila : papier kraft, texte sépia, accent orange brûlé. |
+| Mode (`mode`) | **auto**, dark, light | auto suit le mode clair ou sombre de l'app, avec les chartes ci-dessus. dark ou light impose ce mode à l'app et teinte le verre. |
 | Densité des colonnes (`density`) | **very-dense**, dense, normal, wide | Largeur de colonne : 5, 7, 9 ou 13 pt, à choisir selon la résolution de l'écran. |
 | Vitesse de chute (`speed`) | slow, **normal**, fast | Vitesse des têtes. |
 | Longueur de traînée (`trail`) | short, **normal**, long | Temps d'extinction des glyphes derrière la tête. |
@@ -134,11 +140,11 @@ Deux voies pour les changer :
 | Réaction au pointeur (`pointer`) | **on**, off | Les colonnes s'écartent sous la souris, un clic envoie une onde. |
 | Jauge de contexte (`gauge`) | **on**, off | La ligne vivante du bas (voir ci-dessous). |
 
-Mise à jour depuis 0.6 : l'ancien réglage `theme` (`dark` ou `light`) impose toujours son mode tant que `mode` reste sur auto ; rien ne change avant votre choix. Pour suivre l'app, mettre **Theme (before 0.7)** sur `auto` dans la boîte de dialogue, ou lancer `/matrix-rain mode auto`, qui prime.
+Mise à jour depuis 0.7.0 ou avant : l'ancien réglage `theme` disparaît. Un fil suit le mode de l'app sauf si `mode` est sur `dark` ou `light`.
 
 ### Clair et sombre
 
-Avec `mode` sur **auto** (par défaut), le mod suit le mode clair ou sombre choisi dans l'app sans jamais en imposer un. Le mode sombre est un terminal vert phosphore : surfaces vert-noir, texte vert pâle en chasse fixe. Le mode clair, « Ink », est de l'encre sur papier : chaque tête est une goutte d'encre marine qui écrit sa case, puis la trace sèche en bleu canard et s'enfonce dans le papier ; le texte est marine sur une page blanc cassé (12,7:1). `dark` ou `light` impose un mode quel que soit celui de l'app, avec les bordures de message propres à ce mode et, en clair, des titres en serif.
+Avec `mode` sur **auto** (par défaut), le mod suit le mode clair ou sombre choisi dans l'app sans jamais en imposer un. Chaque mode a ses trois chartes pour le fil, choisies séparément (`night`, `paper`) ; la pluie garde ses couleurs. Le mode sombre est une pluie verte sur noir. Le mode clair, « Ink », est de l'encre sur papier : chaque tête est une goutte d'encre marine qui écrit sa case, puis la trace sèche en bleu canard et s'enfonce dans le papier ; `dark` ou `light` impose un mode quel que soit celui de l'app, avec les bordures de message propres à ce mode et, en clair, des titres en serif.
 
 | Élément | Sombre | Clair « Ink » |
 | :-- | :-- | :-- |

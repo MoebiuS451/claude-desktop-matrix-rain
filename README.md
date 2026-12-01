@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.7.0-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.7.1-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#install)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2f7d4f.svg)](#light-and-dark)
 
@@ -27,9 +27,13 @@ English | [Français](README.fr.md)
 
 ## The conversation over the rain
 
-Mockups of the thread with the mode on auto, over a real render of the rain, warm and cold cache (the app's own layout differs in detail):
+Mockups of the thread in each palette, over a real render of the rain (the app's own layout differs in detail). Top, the three dark palettes over the green rain: **phosphor** (default), operator, amber. Bottom, the three light ones over the ink rain: **ink** (default), ledger, manila.
 
-![The thread in dark mode and in light "Ink" mode, warm cache then cold cache](docs/mockup-palettes.png?v=2026-12-01)
+![The three dark palettes (phosphor, operator, amber) and the three light ones (ink, ledger, manila)](docs/mockup-palettes.png?v=2026-12-01b)
+
+The cold cache, with the default palettes: the rain turns cyan in dark mode, violet in light mode.
+
+![The cold cache in dark and light](docs/mockup-cold.png?v=2026-12-01b)
 
 The four glass settings, from `transparent` to `frosted`, in dark and in light:
 
@@ -123,7 +127,9 @@ Two ways to change them:
 
 | Setting (command name) | Values (default in bold) | What it does |
 | :-- | :-- | :-- |
-| Mode (`mode`) | **auto**, dark, light | auto follows the app's light or dark mode. dark (phosphor green on black) or light ("Ink") forces that mode on the app and tints the glass. |
+| Dark palette (`night`) | **phosphor**, operator, amber | The conversation in dark mode. phosphor: green-black, phosphor-green text and accent. operator: neutral graphite, cool white text, a quiet mint accent. amber: a warm amber terminal beside the green rain. |
+| Light palette (`paper`) | **ink**, ledger, manila | The conversation in light mode. ink: off-white paper, navy text, teal accent. ledger: pale green ledger paper, bottle-green accent. manila: buff folder paper, sepia text, burnt-orange accent. |
+| Mode (`mode`) | **auto**, dark, light | auto follows the app's light or dark mode, with the palettes above. dark or light forces that mode on the app and tints the glass. |
 | Column density (`density`) | **very-dense**, dense, normal, wide | Column width: 5, 7, 9 or 13 pt. Pick it for your screen's resolution. |
 | Fall speed (`speed`) | slow, **normal**, fast | How fast the heads fall. |
 | Trail length (`trail`) | short, **normal**, long | How long glyphs take to fade behind the head. |
@@ -132,11 +138,11 @@ Two ways to change them:
 | Pointer reaction (`pointer`) | **on**, off | Columns part under the mouse, a click sends a ripple. |
 | Context gauge (`gauge`) | **on**, off | The live line at the bottom (see below). |
 
-Upgrading from 0.6: the old `theme` setting (`dark` or `light`) still forces its mode while `mode` stays on auto, so nothing changes until you choose. To follow the app, set **Theme (before 0.7)** to `auto` in the dialog, or run `/matrix-rain mode auto`, which overrides it.
+Upgrading from 0.7.0 or earlier: the old `theme` setting is gone. A thread follows the app's mode unless `mode` is set to `dark` or `light`.
 
 ### Light and dark
 
-With `mode` at **auto** (the default) the mod follows the light or dark mode chosen in the app and never imposes one. Dark mode is a phosphor-green terminal: green-black surfaces, pale green text set in mono. Light mode, "Ink", is ink on paper: each head is a drop of navy ink that writes its cell, then the mark dries to teal and sinks into the paper; the text is navy on an off-white page (12.7:1). `dark` or `light` forces one mode whatever the app shows, with that mode's own message borders and, in light, serif headings.
+With `mode` at **auto** (the default) the mod follows the light or dark mode chosen in the app and never imposes one. Each mode has its own three palettes for the conversation, chosen separately (`night`, `paper`); the rain keeps its colors. Dark mode is a green rain on black. Light mode, "Ink", is ink on paper: each head is a drop of navy ink that writes its cell, then the mark dries to teal and sinks into the paper; `dark` or `light` forces one mode whatever the app shows, with that mode's own message borders and, in light, serif headings.
 
 | Element | Dark | Light "Ink" |
 | :-- | :-- | :-- |

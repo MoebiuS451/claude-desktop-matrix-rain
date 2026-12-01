@@ -83,11 +83,21 @@ th{color:var(--t1);font-weight:600}
 </div>
 <div class="tag" id="tag"></div>
 <script>
-const DARK = { accent:'#3dff8f', danger:'#ff5f5f', success:'#a6e22e', warning:'#e6c34a', surfaces:['#040a06','#07110a','#0a170e','#0d1c12'], text:['#d2f7da','#9ddcab','#76b986'], glass:'#020805', user:{bg:'#0b1f12',border:'#1f6b38'}, assistant:'#050d08', tool:'#07110a' }
-const INK = { accent:'#1b797e', danger:'#b3362c', success:'#2f7d4f', warning:'#946112', surfaces:['#ece6d9','#f3efe6','#f9f6ef','#f9f6ef'], text:['#13233a','#33465f','#54647a'], glass:'#f3efe6', user:{bg:'#e3edee',border:'#9cc4c5'}, assistant:'#f9f6ef', tool:'#f1ece1' }
+// Copied from hooks/register.tsx (NIGHT, PAPER): keep them in phase.
+const NIGHT = {
+  phosphor: { accent:'#3dff8f', danger:'#ff5f5f', success:'#a6e22e', warning:'#e6c34a', surfaces:['#040a06','#07110a','#0a170e','#0d1c12'], text:['#d2f7da','#9ddcab','#76b986'], glass:'#020805', user:{bg:'#0b1f12',border:'#1f6b38'}, assistant:'#050d08', tool:'#07110a', line:'rgba(61,255,143,.12)' },
+  operator: { accent:'#6ee7a8', danger:'#ff6b6b', success:'#8fd16a', warning:'#e8c35a', surfaces:['#07090a','#0c0f11','#121619','#181d21'], text:['#e6ebe8','#a9b2ae','#87918c'], glass:'#07090a', user:{bg:'#0f1a14',border:'#2c5a3f'}, assistant:'#090c0d', tool:'#0c0f11', line:'rgba(255,255,255,.09)' },
+  amber: { accent:'#ffa94d', danger:'#ff6250', success:'#9fd36a', warning:'#f5d76e', surfaces:['#0b0805','#120d08','#18120b','#1f170e'], text:['#f5e3c0','#c9ad80','#a58d66'], glass:'#0b0805', user:{bg:'#1d140a',border:'#7a5220'}, assistant:'#0d0906', tool:'#120d08', line:'rgba(255,169,77,.12)' },
+}
+const PAPER = {
+  ink: { accent:'#1b797e', danger:'#b3362c', success:'#2f7d4f', warning:'#946112', surfaces:['#ece6d9','#f3efe6','#f9f6ef','#f9f6ef'], text:['#13233a','#33465f','#54647a'], glass:'#f3efe6', user:{bg:'#e3edee',border:'#9cc4c5'}, assistant:'#f9f6ef', tool:'#f1ece1', line:'rgba(19,35,58,.16)' },
+  ledger: { accent:'#17694a', danger:'#b3362c', success:'#3f7a1c', warning:'#8a6111', surfaces:['#e4eadf','#edf1e8','#f6f8f2','#f6f8f2'], text:['#14261b','#34493c','#52665a'], glass:'#edf1e8', user:{bg:'#dbe8dc',border:'#8fb59a'}, assistant:'#f6f8f2', tool:'#e9eee3', line:'rgba(20,38,27,.16)' },
+  manila: { accent:'#9a4a12', danger:'#b0262a', success:'#2f7d4f', warning:'#7f5a0a', surfaces:['#ece0c4','#f3e9d3','#f9f3e6','#f9f3e6'], text:['#2a2014','#4f412e','#6a5a44'], glass:'#f3e9d3', user:{bg:'#ecdcbb',border:'#c49a5e'}, assistant:'#faf5ea', tool:'#efe4cc', line:'rgba(42,32,20,.16)' },
+}
 const Q = new URLSearchParams(location.search)
 const light = Q.get('mode') === 'light'
-const h = light ? INK : DARK
+const pal = Q.get('pal') || (light ? 'ink' : 'phosphor')
+const h = (light ? PAPER : NIGHT)[pal]
 const auto = Q.get('look') !== 'forced'
 const veil = parseFloat(Q.get('veil') || (auto ? '0.625' : light ? '0.55' : '0.7'))
 document.body.classList.toggle('mono', auto || !light)
@@ -96,11 +106,11 @@ const set = (k, v) => r.setProperty(k, v)
 set('--accent', h.accent); set('--success', h.success); set('--warning', h.warning)
 h.surfaces.forEach((c, i) => set('--s' + i, c)); h.text.forEach((c, i) => set('--t' + i, c))
 set('--glass', h.glass); set('--ubg', h.user.bg); set('--uborder', auto ? 'transparent' : h.user.border); set('--abg', h.assistant); set('--tool', h.tool)
-set('--line', light ? 'rgba(19,35,58,.16)' : 'rgba(61,255,143,.12)')
+set('--line', h.line)
 set('--veil', veil); set('--veilSide', Math.min(veil + 0.25, 0.95))
 set('--blur', light ? '4px' : '6px')
 document.getElementById('bg').style.backgroundImage = `url(${Q.get('bg')})`
-document.getElementById('tag').textContent = Q.get('tag') || `${light ? 'Ink (light)' : 'Digital rain (dark)'} · glass ${veil}`
+document.getElementById('tag').textContent = Q.get('tag') || `${pal[0].toUpperCase() + pal.slice(1)} (${light ? 'light' : 'dark'}) · glass ${veil}`
 </script>
 </body>
 </html>

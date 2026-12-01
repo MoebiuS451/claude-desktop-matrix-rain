@@ -18,18 +18,20 @@ Save-Shot 'rain-preview.html' "w=$W&h=$H&fill=0.35&state=4" 'bg-dark'
 Save-Shot 'rain-preview.html' "w=$W&h=$H&fill=0.35&state=2" 'bg-light'
 Save-Shot 'rain-preview.html' "w=$W&h=$H&fill=0.35&state=5" 'bg-dark-cold'
 Save-Shot 'rain-preview.html' "w=$W&h=$H&fill=0.35&state=3" 'bg-light-cold'
-# Palettes: the default look (mode on auto), with the app in dark and in light, warm then cold cache
-Save-Shot 'mockup.html' 'bg=shots/bg-dark.png&mode=dark&tag=Dark: digital rain (warm cache)' 'mk-dark'
-Save-Shot 'mockup.html' 'bg=shots/bg-light.png&mode=light&tag=Light: Ink (warm cache)' 'mk-light'
+# Palettes: the three dark ones over the green rain, the three light ones over the ink rain
+$pals = @()
+foreach ($p in 'phosphor', 'operator', 'amber') { Save-Shot 'mockup.html' "bg=shots/bg-dark.png&mode=dark&pal=$p&look=forced&veil=0.7" "mk-$p"; $pals += "mk-$p" }
+foreach ($p in 'ink', 'ledger', 'manila') { Save-Shot 'mockup.html' "bg=shots/bg-light.png&mode=light&pal=$p&look=forced&veil=0.55" "mk-$p"; $pals += "mk-$p" }
+# Cold cache, default palettes
 Save-Shot 'mockup.html' 'bg=shots/bg-dark-cold.png&mode=dark&tag=Dark: cold cache (cyan)' 'mk-dark-cold'
-Save-Shot 'mockup.html' 'bg=shots/bg-light-cold.png&mode=light&tag=Light: cold cache (violet)' 'mk-light-cold'
-# Glass: the veil setting on auto (the mean of the dark and light opacities)
+Save-Shot 'mockup.html' 'bg=shots/bg-light-cold.png&mode=light&tag=Light: cold cache (violet)' 'mk-light-cold'# Glass: the veil setting on auto (the mean of the dark and light opacities)
 $veils = @(@('transparent', 0.35), @('clear', 0.485), @('normal', 0.625), @('frosted', 0.77))
 foreach ($v in $veils) {
   Save-Shot 'mockup.html' "bg=shots/bg-dark.png&mode=dark&veil=$($v[1])&tag=veil $($v[0]) ($($v[1]))" "gl-d-$($v[0])"
   Save-Shot 'mockup.html' "bg=shots/bg-light.png&mode=light&veil=$($v[1])&tag=veil $($v[0]) ($($v[1]))" "gl-l-$($v[0])"
 }
 $glass = 'gl-d-transparent', 'gl-d-clear', 'gl-d-normal', 'gl-d-frosted', 'gl-l-transparent', 'gl-l-clear', 'gl-l-normal', 'gl-l-frosted'
-python -I (Join-Path $PSScriptRoot 'tile.py') $shots (Join-Path $root 'docs\mockup-palettes.png') 2 mk-dark mk-light mk-dark-cold mk-light-cold
+python -I (Join-Path $PSScriptRoot 'tile.py') $shots (Join-Path $root 'docs\mockup-palettes.png') 3 @pals
+python -I (Join-Path $PSScriptRoot 'tile.py') $shots (Join-Path $root 'docs\mockup-cold.png') 2 mk-dark-cold mk-light-cold
 python -I (Join-Path $PSScriptRoot 'tile.py') $shots (Join-Path $root 'docs\mockup-glass.png') 4 @glass
 Get-Item (Join-Path $root 'docs\mockup-*.png') | Select-Object Name, Length

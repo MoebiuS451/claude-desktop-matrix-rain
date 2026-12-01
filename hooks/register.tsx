@@ -3,60 +3,127 @@ import type { Register, ThemeSetArgs } from 'claude-code'
 import { makeColors } from './make-colors.js'
 import { RAIN_BODY, RAIN_STYLE_AUTO, RAIN_STYLE_DARK, RAIN_STYLE_LIGHT, rainScene } from './scene'
 
-// Two looks, one per mode of the app. Dark: phosphor green on black, set in mono.
-// Light "Ink": navy ink on off-white paper, headings in serif. With `mode` on auto
-// (the default) the mod follows the app's mode; dark or light forces one.
+// Three palettes per mode of the app, chosen apart (`night`, `paper`). The rain keeps
+// its own colors: green on black in dark mode, navy and teal ink on paper in light.
+// With `mode` on auto (the default) the mod follows the app's mode; dark or light
+// forces one.
 type Hex = `#${string}`
 type Mode = 'auto' | 'dark' | 'light'
 
-const DARK = {
-  roles: { accent: '#3dff8f', danger: '#ff5f5f', success: '#a6e22e', warning: '#e6c34a', pro: '#5ec8ff' },
-  gray: {
-    anchors: {
-      'surface-0': '#040a06',
-      'surface-1': '#07110a',
-      'surface-2': '#0a170e',
-      'surface-3': '#0d1c12',
-      'text-primary': '#d2f7da',
-      'text-secondary': '#9ddcab',
-      'text-muted': '#76b986',
-    },
-  },
+type Half = {
+  label: string
+  roles: { accent: Hex; danger: Hex; success: Hex; warning: Hex; pro: Hex }
+  git?: Record<string, Hex>
+  // surface-0..3, then text primary, secondary, muted
+  surfaces: [Hex, Hex, Hex, Hex]
+  text: [Hex, Hex, Hex]
+  glass: Hex
+  user: { bg: Hex; border: Hex }
+  assistant: Hex
+  tool: { color: Hex; bg: Hex }
 }
-const DARK_GLASS: Hex = '#020805'
-const DARK_USER = { bg: '#0b1f12' as Hex, border: '#1f6b38' as Hex }
-const DARK_ASSISTANT: Hex = '#050d08'
-const DARK_TOOL = { color: '#9ddcab' as Hex, bg: '#07110a' as Hex }
 
-// The rain writes in ink (navy head, teal trail that dries into the paper); a cold
-// cache turns it violet. In light mode surface-2 and surface-3 must match.
-const LIGHT = {
-  roles: { accent: '#1b797e', danger: '#b3362c', success: '#2f7d4f', warning: '#946112', pro: '#5a4fa0' },
-  git: {
-    added: '#24603b',
-    removed: '#a12e27',
-    modified: '#6e510e',
-    merged: '#463b88',
-    closed: '#8c2c26',
-    conflicting: '#7f430b',
-    draft: '#4f5a68',
+const NIGHT: Record<string, Half> = {
+  // Phosphor (default): green-black surfaces, phosphor text, the rain's own green
+  phosphor: {
+    label: 'Phosphor',
+    roles: { accent: '#3dff8f', danger: '#ff5f5f', success: '#a6e22e', warning: '#e6c34a', pro: '#5ec8ff' },
+    surfaces: ['#040a06', '#07110a', '#0a170e', '#0d1c12'],
+    text: ['#d2f7da', '#9ddcab', '#76b986'],
+    glass: '#020805',
+    user: { bg: '#0b1f12', border: '#1f6b38' },
+    assistant: '#050d08',
+    tool: { color: '#9ddcab', bg: '#07110a' },
   },
-  gray: {
-    anchors: {
-      'surface-0': '#ece6d9',
-      'surface-1': '#f3efe6',
-      'surface-2': '#f9f6ef',
-      'surface-3': '#f9f6ef',
-      'text-primary': '#13233a',
-      'text-secondary': '#33465f',
-      'text-muted': '#54647a',
-    },
+  // Operator: neutral graphite and cool white text; the rain is the only green, the
+  // accent a quiet mint
+  operator: {
+    label: 'Operator',
+    roles: { accent: '#6ee7a8', danger: '#ff6b6b', success: '#8fd16a', warning: '#e8c35a', pro: '#8fb8ff' },
+    surfaces: ['#07090a', '#0c0f11', '#121619', '#181d21'],
+    text: ['#e6ebe8', '#a9b2ae', '#87918c'],
+    glass: '#07090a',
+    user: { bg: '#0f1a14', border: '#2c5a3f' },
+    assistant: '#090c0d',
+    tool: { color: '#a9b2ae', bg: '#0c0f11' },
+  },
+  // Amber: a warm monochrome terminal beside the green rain, amber accent
+  amber: {
+    label: 'Amber',
+    roles: { accent: '#ffa94d', danger: '#ff6250', success: '#9fd36a', warning: '#f5d76e', pro: '#c3a6ff' },
+    surfaces: ['#0b0805', '#120d08', '#18120b', '#1f170e'],
+    text: ['#f5e3c0', '#c9ad80', '#a58d66'],
+    glass: '#0b0805',
+    user: { bg: '#1d140a', border: '#7a5220' },
+    assistant: '#0d0906',
+    tool: { color: '#c9ad80', bg: '#120d08' },
   },
 }
-const LIGHT_GLASS: Hex = '#f3efe6'
-const LIGHT_USER = { bg: '#e3edee' as Hex, border: '#9cc4c5' as Hex }
-const LIGHT_ASSISTANT: Hex = '#f9f6ef'
-const LIGHT_TOOL = { color: '#33465f' as Hex, bg: '#f1ece1' as Hex }
+
+// In light mode surface-2 and surface-3 must match.
+const INK_GIT: Record<string, Hex> = {
+  added: '#24603b',
+  removed: '#a12e27',
+  modified: '#6e510e',
+  merged: '#463b88',
+  closed: '#8c2c26',
+  conflicting: '#7f430b',
+  draft: '#4f5a68',
+}
+const PAPER: Record<string, Half> = {
+  // Ink (default): off-white paper, navy text, teal accent, the rain's own inks
+  ink: {
+    label: 'Ink',
+    roles: { accent: '#1b797e', danger: '#b3362c', success: '#2f7d4f', warning: '#946112', pro: '#5a4fa0' },
+    git: INK_GIT,
+    surfaces: ['#ece6d9', '#f3efe6', '#f9f6ef', '#f9f6ef'],
+    text: ['#13233a', '#33465f', '#54647a'],
+    glass: '#f3efe6',
+    user: { bg: '#e3edee', border: '#9cc4c5' },
+    assistant: '#f9f6ef',
+    tool: { color: '#33465f', bg: '#f1ece1' },
+  },
+  // Ledger: pale green ruled paper, green-black text, bottle-green accent
+  ledger: {
+    label: 'Ledger',
+    roles: { accent: '#17694a', danger: '#b3362c', success: '#3f7a1c', warning: '#8a6111', pro: '#5a4fa0' },
+    git: INK_GIT,
+    surfaces: ['#e4eadf', '#edf1e8', '#f6f8f2', '#f6f8f2'],
+    text: ['#14261b', '#34493c', '#52665a'],
+    glass: '#edf1e8',
+    user: { bg: '#dbe8dc', border: '#8fb59a' },
+    assistant: '#f6f8f2',
+    tool: { color: '#34493c', bg: '#e9eee3' },
+  },
+  // Manila: buff folder paper, sepia text, burnt-orange accent
+  manila: {
+    label: 'Manila',
+    roles: { accent: '#9a4a12', danger: '#b0262a', success: '#2f7d4f', warning: '#7f5a0a', pro: '#5a4fa0' },
+    git: INK_GIT,
+    surfaces: ['#ece0c4', '#f3e9d3', '#f9f3e6', '#f9f3e6'],
+    text: ['#2a2014', '#4f412e', '#6a5a44'],
+    glass: '#f3e9d3',
+    user: { bg: '#ecdcbb', border: '#c49a5e' },
+    assistant: '#faf5ea',
+    tool: { color: '#4f412e', bg: '#efe4cc' },
+  },
+}
+
+const half = (h: Half, light: boolean) => ({
+  roles: h.roles,
+  ...(h.git ? { git: h.git } : {}),
+  gray: {
+    anchors: {
+      'surface-0': h.surfaces[0],
+      'surface-1': h.surfaces[1],
+      'surface-2': h.surfaces[2],
+      'surface-3': light ? h.surfaces[2] : h.surfaces[3],
+      'text-primary': h.text[0],
+      'text-secondary': h.text[1],
+      'text-muted': h.text[2],
+    },
+  },
+})
 
 // Glass opacity over the rain, [dark, light]; auto takes their mean (one untinted glass).
 const VEIL: Record<string, [number, number]> = {
@@ -66,17 +133,17 @@ const VEIL: Record<string, [number, number]> = {
   frosted: [0.82, 0.72],
 }
 
-function themeOf(mode: Mode, veil: [number, number]): { base: ThemeSetArgs; look: ThemeSetArgs; problems: string[] } {
+function themeOf(n: Half, l: Half, mode: Mode, veil: [number, number]): { base: ThemeSetArgs; look: ThemeSetArgs; problems: string[] } {
   if (mode === 'auto') {
-    const { theme, problems } = makeColors({ label: 'Matrix Rain · Digital rain / Ink', dark: DARK, light: LIGHT })
+    const { theme, problems } = makeColors({ label: `Matrix Rain · ${n.label} / ${l.label}`, dark: half(n, false), light: half(l, true) })
     // Message colors that differ by mode, added after makeColors (it does not take them)
     const t = theme as unknown as { inputs: { light?: Record<string, string>; dark?: Record<string, string> } }
     const colors = {
       ...theme,
       inputs: {
         ...t.inputs,
-        light: { ...t.inputs.light, 'bg-user-message': LIGHT_USER.bg, 'bg-assistant-message': LIGHT_ASSISTANT },
-        dark: { ...t.inputs.dark, 'bg-user-message': DARK_USER.bg, 'bg-assistant-message': DARK_ASSISTANT },
+        light: { ...t.inputs.light, 'bg-user-message': l.user.bg, 'bg-assistant-message': l.assistant },
+        dark: { ...t.inputs.dark, 'bg-user-message': n.user.bg, 'bg-assistant-message': n.assistant },
       },
     } as unknown as ThemeSetArgs['colors']
     // The glass follows the app's mode untinted (a tint is one raw color)
@@ -97,41 +164,40 @@ function themeOf(mode: Mode, veil: [number, number]): { base: ThemeSetArgs; look
     return { base, look, problems }
   }
   if (mode === 'dark') {
-    const { theme, problems } = makeColors({ label: 'Matrix Rain · Digital rain', only: 'dark', dark: DARK })
+    const { theme, problems } = makeColors({ label: `Matrix Rain · ${n.label}`, only: 'dark', dark: half(n, false) })
     const base: ThemeSetArgs = {
       colors: theme,
       overrideColorScheme: 'dark',
-      backdrop: { scene: 'matrix-rain', glass: { blur: 6, tint: DARK_GLASS, opacity: veil[0] } },
+      backdrop: { scene: 'matrix-rain', glass: { blur: 6, tint: n.glass, opacity: veil[0] } },
     }
     const look: ThemeSetArgs = {
       ...base,
       style: {
         Text: { fontFamily: ['mono'] },
-        UserMessage: { backgroundColor: DARK_USER.bg, borderColor: DARK_USER.border, borderWidth: 1, radius: 4, padding: 12 },
-        AssistantMessage: { backgroundColor: DARK_ASSISTANT, radius: 4, padding: 12 },
-        ToolUse: { color: DARK_TOOL.color, backgroundColor: DARK_TOOL.bg, radius: 4, paddingX: 8 },
+        UserMessage: { backgroundColor: n.user.bg, borderColor: n.user.border, borderWidth: 1, radius: 4, padding: 12 },
+        AssistantMessage: { backgroundColor: n.assistant, radius: 4, padding: 12 },
+        ToolUse: { color: n.tool.color, backgroundColor: n.tool.bg, radius: 4, paddingX: 8 },
       },
     }
     return { base, look, problems }
   }
-  const { theme, problems } = makeColors({ label: 'Matrix Rain · Ink', only: 'light', light: LIGHT })
+  const { theme, problems } = makeColors({ label: `Matrix Rain · ${l.label}`, only: 'light', light: half(l, true) })
   const base: ThemeSetArgs = {
     colors: theme,
     overrideColorScheme: 'light',
-    backdrop: { scene: 'matrix-rain', glass: { blur: 4, tint: LIGHT_GLASS, opacity: veil[1] } },
+    backdrop: { scene: 'matrix-rain', glass: { blur: 4, tint: l.glass, opacity: veil[1] } },
   }
   const look: ThemeSetArgs = {
     ...base,
     style: {
-      Heading: { fontFamily: ['serif'], fontWeight: 'semibold', color: '#13233a' },
-      UserMessage: { backgroundColor: LIGHT_USER.bg, borderColor: LIGHT_USER.border, borderWidth: 1, radius: 6, padding: 12 },
-      AssistantMessage: { backgroundColor: LIGHT_ASSISTANT, radius: 6, padding: 12 },
-      ToolUse: { color: LIGHT_TOOL.color, backgroundColor: LIGHT_TOOL.bg, radius: 6, paddingX: 8 },
+      Heading: { fontFamily: ['serif'], fontWeight: 'semibold', color: l.text[0] },
+      UserMessage: { backgroundColor: l.user.bg, borderColor: l.user.border, borderWidth: 1, radius: 6, padding: 12 },
+      AssistantMessage: { backgroundColor: l.assistant, radius: 6, padding: 12 },
+      ToolUse: { color: l.tool.color, backgroundColor: l.tool.bg, radius: 6, paddingX: 8 },
     },
   }
   return { base, look, problems }
 }
-
 // 5 pt is the shader's minimum (the colw bound in rain-shader.ts).
 const DENSITY: Record<string, number> = { 'very-dense': 5, dense: 7, normal: 9, wide: 13 }
 const SPEED: Record<string, number> = { slow: 0.7, normal: 1, fast: 1.4 }
@@ -154,6 +220,8 @@ export const register: Register = (on, options) => {
   // a mod loaded for a session has no settings page, and the command lets anyone
   // try every look without reinstalling.
   const CHOICES: Record<string, readonly string[]> = {
+    night: Object.keys(NIGHT),
+    paper: Object.keys(PAPER),
     mode: ['auto', 'dark', 'light'],
     density: Object.keys(DENSITY),
     speed: Object.keys(SPEED),
@@ -170,17 +238,10 @@ export const register: Register = (on, options) => {
   const opt = (k: string): unknown => tune[k] ?? options[k]
   const isOn = (k: string) => opt(k) !== false && opt(k) !== 'off'
 
-  // The mode: the command's, else the dialog's `mode`; a `theme` saved before 0.7
-  // (dark or light) still forces its mode while `mode` stays on auto.
+  // The mode: the command's, else the dialog's `mode`
   const modeOf = (): Mode => {
     const m = opt('mode')
-    if (m === 'dark' || m === 'light') {
-      return m
-    }
-    if (tune.mode === undefined && (options.theme === 'dark' || options.theme === 'light')) {
-      return options.theme
-    }
-    return 'auto'
+    return m === 'dark' || m === 'light' ? m : 'auto'
   }
 
   let mode: Mode = 'auto'
@@ -193,7 +254,11 @@ export const register: Register = (on, options) => {
   const rebuild = () => {
     mode = modeOf()
     const veilKey = opt('veil')
-    const t = themeOf(mode, (typeof veilKey === 'string' && VEIL[veilKey]) || (VEIL.normal as [number, number]))
+    const nk = opt('night')
+    const pk = opt('paper')
+    const night = (typeof nk === 'string' && NIGHT[nk]) || (NIGHT.phosphor as Half)
+    const paper = (typeof pk === 'string' && PAPER[pk]) || (PAPER.ink as Half)
+    const t = themeOf(night, paper, mode, (typeof veilKey === 'string' && VEIL[veilKey]) || (VEIL.normal as [number, number]))
     base = t.base
     look = t.look
     problems = t.problems
