@@ -1,9 +1,8 @@
-# Matrix Rain
-
+# Desktop Matrix Rain
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.7.1-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.7.2-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#installation)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2f7d4f.svg)](#clair-et-sombre)
 
@@ -43,7 +42,7 @@ Les quatre réglages du verre, de `transparent` à `frosted`, en sombre et en cl
 
 ## Installation
 
-Prérequis : Claude Code, par l'app Claude desktop ou la CLI. Le dépôt est public : aucun compte GitHub n'est nécessaire. Le plugin s'appelle `matrix-rain` ; sa marketplace est ce dépôt, `MoebiuS451/claude-desktop-matrix-rain`.
+Prérequis : Claude Code, par l'app Claude desktop ou la CLI. Le dépôt est public : aucun compte GitHub n'est nécessaire. Le plugin s'appelle `desktop-matrix-rain` ; sa marketplace est ce dépôt, `MoebiuS451/claude-desktop-matrix-rain`.
 
 ### Dans l'app Claude desktop (onglet Code)
 
@@ -51,7 +50,7 @@ Prérequis : Claude Code, par l'app Claude desktop ou la CLI. Le dépôt est pub
 
 1. Cliquer sur **+** à côté de la zone de saisie, puis **Plugins**.
 2. Choisir **Add marketplace** et saisir `MoebiuS451/claude-desktop-matrix-rain`.
-3. Choisir **Add plugin**, puis **matrix-rain**, et accepter la portée utilisateur.
+3. Choisir **Add plugin**, puis **desktop-matrix-rain**, et accepter la portée utilisateur.
 4. Quitter entièrement l'app (icône de la zone de notification comprise) et la rouvrir : chaque fil garde la version du plugin chargée à son démarrage.
 
 ### Dans un terminal (PowerShell, ou un shell sous macOS ou Linux)
@@ -65,7 +64,7 @@ claude plugin marketplace add MoebiuS451/claude-desktop-matrix-rain
 2. Installer le plugin (portée utilisateur) :
 
 ```
-claude plugin install matrix-rain@matrix-rain
+claude plugin install desktop-matrix-rain@desktop-matrix-rain
 ```
 
 3. Vérifier :
@@ -74,24 +73,24 @@ claude plugin install matrix-rain@matrix-rain
 claude plugin list
 ```
 
-Attendu : `matrix-rain@matrix-rain`, `Scope: user`, `Status: enabled`.
+Attendu : `desktop-matrix-rain@desktop-matrix-rain`, `Scope: user`, `Status: enabled`.
 
 4. Quitter entièrement l'app Claude et la rouvrir, ou ouvrir une nouvelle session de terminal.
 
 Installé en portée utilisateur depuis un terminal, le mod se charge aussi dans les fils de l'app desktop.
 
-**Dans une session Claude Code en terminal**, la même chose en une ligne : `/plugin install matrix-rain --marketplace MoebiuS451/claude-desktop-matrix-rain`. Avec les deux commandes `/plugin` (`/plugin marketplace add …`, puis `/plugin install …`), les envoyer **une par une** : attendre la fin de la première (répondre `y` à *Add marketplace?*) ; collées ensemble, la seconde ligne n'est pas exécutée.
+**Dans une session Claude Code en terminal**, la même chose en une ligne : `/plugin install desktop-matrix-rain --marketplace MoebiuS451/claude-desktop-matrix-rain`. Avec les deux commandes `/plugin` (`/plugin marketplace add …`, puis `/plugin install …`), les envoyer **une par une** : attendre la fin de la première (répondre `y` à *Add marketplace?*) ; collées ensemble, la seconde ligne n'est pas exécutée.
 
 Un seul mod de fond à la fois : désactiver tout autre thème de fond.
 
 ### Mise à jour
 
 ```
-claude plugin marketplace update matrix-rain
+claude plugin marketplace update desktop-matrix-rain
 ```
 
 ```
-claude plugin update matrix-rain@matrix-rain
+claude plugin update desktop-matrix-rain@desktop-matrix-rain
 ```
 
 Puis redémarrer l'app. Le bouton **Update** de la page du plugin dans l'app desktop compare avec la copie locale de la marketplace, pas avec GitHub : il reste grisé tant que la première commande ci-dessus n'a pas tourné.
@@ -104,7 +103,7 @@ Pour une marketplace tierce, la mise à jour automatique est désactivée par d�
 {
   "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
   "extraKnownMarketplaces": {
-    "matrix-rain": {
+    "desktop-matrix-rain": {
       "source": { "source": "github", "repo": "MoebiuS451/claude-desktop-matrix-rain" },
       "autoUpdate": true
     }
@@ -117,15 +116,15 @@ Pour une marketplace tierce, la mise à jour automatique est désactivée par d�
 ### Désinstallation
 
 ```
-claude plugin uninstall matrix-rain@matrix-rain
+claude plugin uninstall desktop-matrix-rain@desktop-matrix-rain
 ```
 
 ## Réglages
 
 Deux voies pour les changer :
 
-1. **La boîte de dialogue des réglages.** App desktop : cliquer sur **+** à côté de la zone de saisie, **Plugins**, puis **matrix-rain** et ses réglages ; enregistrer, puis ouvrir un nouveau fil. Session en terminal : `/plugin`, **Installed**, **matrix-rain**, **Configure**. Depuis un shell : `claude plugin configure matrix-rain@matrix-rain`. Ces réglages sont gardés par Claude Code et valent pour chaque nouveau fil.
-2. **La commande, en direct.** Dans n'importe quel fil, `/matrix-rain` liste les réglages et leurs valeurs ; `/matrix-rain <réglage> <valeur>` en change un aussitôt, par exemple `/matrix-rain mode light`, `/matrix-rain density dense`, `/matrix-rain veil frosted`. Le changement est gardé par le mod d'un fil à l'autre et prime sur la boîte de dialogue jusqu'à `/matrix-rain reset`. Deux aperçus ne valent que pour le fil : `/matrix-rain cold on` (le cache froid) et `/matrix-rain fill 1.05` (la jauge au-delà du seuil). La commande marche aussi là où l'app n'affiche pas de page de réglages, par exemple pour un mod chargé le temps d'une session.
+1. **La boîte de dialogue des réglages.** App desktop : cliquer sur **+** à côté de la zone de saisie, **Plugins**, puis **desktop-matrix-rain** et ses réglages ; enregistrer, puis ouvrir un nouveau fil. Session en terminal : `/plugin`, **Installed**, **desktop-matrix-rain**, **Configure**. Depuis un shell : `claude plugin configure desktop-matrix-rain@desktop-matrix-rain`. Ces réglages sont gardés par Claude Code et valent pour chaque nouveau fil.
+2. **La commande, en direct.** Dans n'importe quel fil, `/desktop-matrix-rain` liste les réglages et leurs valeurs ; `/desktop-matrix-rain <réglage> <valeur>` en change un aussitôt, par exemple `/desktop-matrix-rain mode light`, `/desktop-matrix-rain density dense`, `/desktop-matrix-rain veil frosted`. Le changement est gardé par le mod d'un fil à l'autre et prime sur la boîte de dialogue jusqu'à `/desktop-matrix-rain reset`. Deux aperçus ne valent que pour le fil : `/desktop-matrix-rain cold on` (le cache froid) et `/desktop-matrix-rain fill 1.05` (la jauge au-delà du seuil). La commande marche aussi là où l'app n'affiche pas de page de réglages, par exemple pour un mod chargé le temps d'une session.
 
 | Réglage (nom de commande) | Valeurs (défaut en gras) | Effet |
 | :-- | :-- | :-- |
@@ -175,14 +174,14 @@ Quand le fil passe plus d'une heure sans requête (la durée de vie du cache de 
 
 | Hook | Effet |
 | :-- | :-- |
-| `session.start` | Relit les réglages gardés par `/matrix-rain`, enregistre la commande, applique le thème (couleurs, fond, style des messages), mesure le contexte, relit l'heure de la dernière requête du fil (pour un fil sans heure enregistrée, la date de modification de son propre transcript, jamais son contenu) et oublie celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. |
+| `session.start` | Relit les réglages gardés par `/desktop-matrix-rain`, enregistre la commande, applique le thème (couleurs, fond, style des messages), mesure le contexte, relit l'heure de la dernière requête du fil (pour un fil sans heure enregistrée, la date de modification de son propre transcript, jamais son contenu) et oublie celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. |
 | `ui.render` (`Backdrop`) | Dessine la pluie derrière l'app (desktop) ; ailleurs, laisse le fond par défaut. |
-| `command.run` (`matrix-rain`) | Liste, change ou remet à zéro les réglages ; prévisualise le cache froid et la jauge. |
+| `command.run` (`desktop-matrix-rain`) | Liste, change ou remet à zéro les réglages ; prévisualise le cache froid et la jauge. |
 | `turn.step` | Note l'heure de chaque requête du fil principal (pas des sous-agents), pour le cache froid. |
 | `classic.SessionStart` | À la reprise ou à la duplication d'un fil, lit le temps écoulé depuis sa dernière réponse, fourni par l'app. |
 | `session.measure` | Met la jauge à jour quand le contexte du fil change (si `gauge` est actif). |
 
-Le mod n'écrit aucun fichier, ne lance aucun programme, n'envoie rien sur le réseau et ne touche ni aux prompts, ni aux réponses, ni aux appels d'outils. Gardés d'une session à l'autre : les réglages choisis par `/matrix-rain` (clé `tune`) et l'heure de la dernière requête de chaque fil (clé `last:<id du fil>`, effacée après trois jours d'inactivité).
+Le mod n'écrit aucun fichier, ne lance aucun programme, n'envoie rien sur le réseau et ne touche ni aux prompts, ni aux réponses, ni aux appels d'outils. Gardés d'une session à l'autre : les réglages choisis par `/desktop-matrix-rain` (clé `tune`) et l'heure de la dernière requête de chaque fil (clé `last:<id du fil>`, effacée après trois jours d'inactivité).
 
 ### Outils
 

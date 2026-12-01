@@ -1,6 +1,6 @@
 {
-  "name": "matrix-rain",
-  "version": "0.7.1",
+  "name": "desktop-matrix-rain",
+  "version": "0.7.2",
   "description": "Animated digital rain behind the Claude desktop app that follows its light or dark mode: green rain on black in dark mode, navy and teal ink on paper in light mode, three conversation palettes per mode, with a context gauge and a cold-cache tint. Released 2026-12-01.",
   "author": {
     "name": "Olivier BERTHIER Msc"

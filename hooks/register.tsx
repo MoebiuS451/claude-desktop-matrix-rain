@@ -135,7 +135,7 @@ const VEIL: Record<string, [number, number]> = {
 
 function themeOf(n: Half, l: Half, mode: Mode, veil: [number, number]): { base: ThemeSetArgs; look: ThemeSetArgs; problems: string[] } {
   if (mode === 'auto') {
-    const { theme, problems } = makeColors({ label: `Matrix Rain · ${n.label} / ${l.label}`, dark: half(n, false), light: half(l, true) })
+    const { theme, problems } = makeColors({ label: `Desktop Matrix Rain · ${n.label} / ${l.label}`, dark: half(n, false), light: half(l, true) })
     // Message colors that differ by mode, added after makeColors (it does not take them)
     const t = theme as unknown as { inputs: { light?: Record<string, string>; dark?: Record<string, string> } }
     const colors = {
@@ -164,7 +164,7 @@ function themeOf(n: Half, l: Half, mode: Mode, veil: [number, number]): { base: 
     return { base, look, problems }
   }
   if (mode === 'dark') {
-    const { theme, problems } = makeColors({ label: `Matrix Rain · ${n.label}`, only: 'dark', dark: half(n, false) })
+    const { theme, problems } = makeColors({ label: `Desktop Matrix Rain · ${n.label}`, only: 'dark', dark: half(n, false) })
     const base: ThemeSetArgs = {
       colors: theme,
       overrideColorScheme: 'dark',
@@ -181,7 +181,7 @@ function themeOf(n: Half, l: Half, mode: Mode, veil: [number, number]): { base: 
     }
     return { base, look, problems }
   }
-  const { theme, problems } = makeColors({ label: `Matrix Rain · ${l.label}`, only: 'light', light: half(l, true) })
+  const { theme, problems } = makeColors({ label: `Desktop Matrix Rain · ${l.label}`, only: 'light', light: half(l, true) })
   const base: ThemeSetArgs = {
     colors: theme,
     overrideColorScheme: 'light',
@@ -216,7 +216,7 @@ export const register: Register = (on, options) => {
   const pickNum = (table: Record<string, number>, key: unknown, fallback: number) =>
     typeof key === 'string' ? (table[key] ?? fallback) : fallback
 
-  // The settings, overridden by /matrix-rain (kept in the store across sessions):
+  // The settings, overridden by /desktop-matrix-rain (kept in the store across sessions):
   // a mod loaded for a session has no settings page, and the command lets anyone
   // try every look without reinstalling.
   const CHOICES: Record<string, readonly string[]> = {
@@ -352,8 +352,8 @@ export const register: Register = (on, options) => {
         rebuild()
       }
       await $.command.register({
-        name: 'matrix-rain',
-        description: 'Change the rain now: /matrix-rain <setting> <value>, /matrix-rain reset, /matrix-rain with nothing lists them.',
+        name: 'desktop-matrix-rain',
+        description: 'Change the rain now: /desktop-matrix-rain <setting> <value>, /desktop-matrix-rain reset, /desktop-matrix-rain with nothing lists them.',
       })
     } catch (error) {
       $.ui.log(String(error))
@@ -428,9 +428,9 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  // /matrix-rain: lists the settings, sets one (kept), resets them; `cold` and
+  // /desktop-matrix-rain: lists the settings, sets one (kept), resets them; `cold` and
   // `fill` preview the cold cache and the context gauge (this session only).
-  on('command.run', { command: 'matrix-rain' }, async ($, e) => {
+  on('command.run', { command: 'desktop-matrix-rain' }, async ($, e) => {
     const [key = '', value = ''] = e.args.trim().toLowerCase().split(/\s+/)
     const shown = (k: string) => {
       const v = k === 'mode' ? modeOf() : opt(k)
@@ -446,7 +446,7 @@ export const register: Register = (on, options) => {
         .join('\n')
     let text: string
     if (key === '') {
-      text = `Matrix Rain settings (/matrix-rain <setting> <value>, /matrix-rain reset):\n${show()}`
+      text = `Desktop Matrix Rain settings (/desktop-matrix-rain <setting> <value>, /desktop-matrix-rain reset):\n${show()}`
     } else if (key === 'reset') {
       tune = {}
       coldForce = undefined
