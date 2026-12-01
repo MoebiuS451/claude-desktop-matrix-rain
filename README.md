@@ -2,7 +2,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.7.2-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#install)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2f7d4f.svg)](#light-and-dark)
 
@@ -12,7 +12,7 @@ English | [Français](README.fr.md)
 
 ![Dark theme and light "Ink" theme](docs/preview.png?v=2026-12-01)
 
-**Try it in a browser**: [web-version/index.html](web-version/index.html) runs the same shader live in a page, with the pointer, following your system's light or dark mode ([open it directly](https://raw.githack.com/MoebiuS451/claude-desktop-matrix-rain/main/web-version/index.html)).
+**Try it in a browser**: [web-version/index.html](https://raw.githack.com/MoebiuS451/claude-desktop-matrix-rain/main/web-version/index.html) runs the same shader live in a page, with the pointer, dark by default (`?mode=light` for the light mode, `?mode=auto` to follow the system).
 
 ## What it does
 
@@ -126,9 +126,9 @@ Two ways to change them:
 
 | Setting (command name) | Values (default in bold) | What it does |
 | :-- | :-- | :-- |
+| Light or dark (`mode`) | **auto**, dark, light | auto follows the app's light or dark mode, with the palettes above. dark or light forces that mode on the app and tints the glass. |
 | Dark palette (`night`) | **phosphor**, operator, amber | The conversation in dark mode. phosphor: green-black, phosphor-green text and accent. operator: neutral graphite, cool white text, a quiet mint accent. amber: a warm amber terminal beside the green rain. |
 | Light palette (`paper`) | **ink**, ledger, manila | The conversation in light mode. ink: off-white paper, navy text, teal accent. ledger: pale green ledger paper, bottle-green accent. manila: buff folder paper, sepia text, burnt-orange accent. |
-| Mode (`mode`) | **auto**, dark, light | auto follows the app's light or dark mode, with the palettes above. dark or light forces that mode on the app and tints the glass. |
 | Column density (`density`) | **very-dense**, dense, normal, wide | Column width: 5, 7, 9 or 13 pt. Pick it for your screen's resolution. |
 | Fall speed (`speed`) | slow, **normal**, fast | How fast the heads fall. |
 | Trail length (`trail`) | short, **normal**, long | How long glyphs take to fade behind the head. |
@@ -194,7 +194,7 @@ The mod writes no file, runs no program, sends nothing over the network and touc
 ## Links
 
 - Repository: [MoebiuS451/claude-desktop-matrix-rain](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
-- Live web version: [web-version/index.html](web-version/index.html)
+- Live web version: [web-version/index.html](https://raw.githack.com/MoebiuS451/claude-desktop-matrix-rain/main/web-version/index.html)
 - Listed on [buildwithclaude.com/themes](https://buildwithclaude.com/themes)
 - Other Claude desktop themes by the same author: [claude-desktop-fourfiveone](https://github.com/MoebiuS451/claude-desktop-fourfiveone), [claude-desktop-event-horizon](https://github.com/MoebiuS451/claude-desktop-event-horizon), [claude-desktop-blue-marble](https://github.com/MoebiuS451/claude-desktop-blue-marble)
 - Claude Code: [plugins](https://code.claude.com/docs/en/plugins), [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces), [discover plugins](https://code.claude.com/docs/en/discover-plugins)
