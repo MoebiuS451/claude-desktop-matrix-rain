@@ -2,5 +2,5 @@
   "name": "matrix-rain",
   "description": "Marketplace for the matrix-rain plugin: a phosphor-green theme with animated digital rain and a context gauge for the Claude app.",
   "owner": { "name": "MoebiuS451" },
-  "plugins": [{ "name": "matrix-rain", "source": "./" }]
+  "plugins": [{ "name": "matrix-rain", "source": "./", "homepage": "https://github.com/MoebiuS451/claude-desktop-matrix-rain" }]
 }

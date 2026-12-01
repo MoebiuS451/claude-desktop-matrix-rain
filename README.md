@@ -24,7 +24,7 @@ In a terminal (PowerShell on Windows, a shell on macOS or Linux):
 1. Add the marketplace:
 
 ```
-claude plugin marketplace add MoebiuS451/matrix-rain
+claude plugin marketplace add MoebiuS451/claude-desktop-matrix-rain
 ```
 
 2. Install the plugin (user scope):
@@ -71,7 +71,7 @@ this one, automatic updates are off by default. To turn them on, in `~/.claude/s
   },
   "extraKnownMarketplaces": {
     "matrix-rain": {
-      "source": { "source": "github", "repo": "MoebiuS451/matrix-rain" },
+      "source": { "source": "github", "repo": "MoebiuS451/claude-desktop-matrix-rain" },
       "autoUpdate": true
     }
   }

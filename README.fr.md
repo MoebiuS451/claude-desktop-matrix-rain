@@ -20,7 +20,7 @@ Dans un terminal (PowerShell sous Windows, shell sous macOS ou Linux) :
 1. Ajouter la marketplace :
 
 ```
-claude plugin marketplace add MoebiuS451/matrix-rain
+claude plugin marketplace add MoebiuS451/claude-desktop-matrix-rain
 ```
 
 2. Installer le plugin (portée utilisateur) :
@@ -61,7 +61,7 @@ Claude Code ne rafraîchit d'office que les marketplaces officielles d'Anthropic
   },
   "extraKnownMarketplaces": {
     "matrix-rain": {
-      "source": { "source": "github", "repo": "MoebiuS451/matrix-rain" },
+      "source": { "source": "github", "repo": "MoebiuS451/claude-desktop-matrix-rain" },
       "autoUpdate": true
     }
   }

@@ -1,8 +1,10 @@
 {
   "name": "matrix-rain",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "description": "Animated digital rain behind the Claude app (desktop and mobile): a dark phosphor-green theme, or a light \"Ink\" theme (navy ink on paper). Released 2026-11-30.",
   "author": { "name": "Olivier BERTHIER Msc" },
+  "homepage": "https://github.com/MoebiuS451/claude-desktop-matrix-rain",
+  "repository": "https://github.com/MoebiuS451/claude-desktop-matrix-rain",
   "license": "MIT",
   "userConfig": {
     "theme": {
