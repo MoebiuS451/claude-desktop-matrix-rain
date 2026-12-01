@@ -1,0 +1,229 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Matrix Rain</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}canvas{width:100vw;height:100vh}#cap{position:fixed;left:12px;top:8px;padding:2px 6px;font:12px/1.4 ui-monospace,Consolas,monospace;color:#9ddcab;background:rgba(2,8,5,.6);opacity:.7;text-decoration:none}body.light #cap{color:#13233a;background:rgba(243,239,230,.7)}#cap:hover{opacity:1}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// A WebGL2 copy of hooks/rain-shader.ts, to look at the render outside the app.
+// Keep the two in phase. One point = one pixel here.
+// Query: w, h; colw (5-16), speed, trail, glow, react, gauge (0/1), fill (0-1.2)
+//        state (+1 cold +2 light forced +4 dark forced); scene=light|dark (the app's mode on auto)
+//        t0= time of the shot (default 40 s); live=1 runs in real time
+const Q = new URLSearchParams(location.search)
+const num = (k, d) => (Q.has(k) ? parseFloat(Q.get(k)) : d)
+const W = num('w', window.innerWidth || 1280), H = num('h', window.innerHeight || 720)
+const cv = document.getElementById('c')
+cv.width = W; cv.height = H
+const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false })
+const U = {
+  colw: num('colw', 5), speed: num('speed', 1), trail: num('trail', 1), glow: num('glow', 1),
+  react: num('react', 1), gauge: num('gauge', 1), fill: num('fill', 0.35), state: num('state', 0),
+  sceneLight: Q.get('scene') === 'light' ? 1 : 0,
+}
+
+const FS = `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 size;
+uniform float time, colw, speed, trail, glow, react, gauge, fill, state, sceneLight;
+uniform vec4 ptr;   // x, y (pixels, y up), age since the press, down
+uniform float live; // 1 while the pointer is in the window
+out vec4 outColor;
+
+const vec4 SEG[12] = vec4[12](
+  vec4(0.0, 1.0, 1.0, 1.0), vec4(0.0, 0.5, 1.0, 0.5), vec4(0.0, 0.0, 1.0, 0.0), vec4(0.0, 0.5, 0.0, 1.0),
+  vec4(0.0, 0.0, 0.0, 0.5), vec4(1.0, 0.5, 1.0, 1.0), vec4(1.0, 0.0, 1.0, 0.5), vec4(0.5, 0.0, 0.5, 1.0),
+  vec4(0.0, 0.0, 1.0, 1.0), vec4(1.0, 1.0, 0.4, 0.5), vec4(0.5, 0.5, 0.1, 0.0), vec4(0.5, 1.0, 0.5, 0.7));
+
+uint hsh(uint x){ x ^= x >> 16u; x *= 73244475u; x ^= x >> 16u; x *= 73244475u; x ^= x >> 16u; return x; }
+float rnd(int n){ return float(hsh(uint(n))) / 4294967296.0; }
+float seg(vec2 p, vec2 a, vec2 b){
+  vec2 pa = p - a, ba = b - a;
+  float t = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+  return length(pa - ba * t);
+}
+
+void main(){
+  vec2 point = gl_FragCoord.xy;
+  float coldOn = mod(floor(state), 2.0);
+  float lightForced = mod(floor(state / 2.0), 2.0);
+  float darkForced = mod(floor(state / 4.0), 2.0);
+  float lightOn = clamp(max(lightForced, step(0.5, sceneLight)) - darkForced, 0.0, 1.0);
+  float cw = max(colw, 5.0);
+  float ch = cw * 1.18;
+
+  // Pointer warp: columns part, a click sends a ripple
+  float push = 0.0, wave = 0.0;
+  {
+    vec2 d = point - ptr.xy;
+    float r2 = dot(d, d);
+    float f = exp(-r2 / 12100.0) * live * react;
+    push += (d.x / (abs(d.x) + 6.0)) * 34.0 * f;
+    if (ptr.w > 0.5 && ptr.z < 1.0) {
+      float ring = (sqrt(r2) - ptr.z * 340.0) / 9.0;
+      wave += exp(-ring * ring) * (1.0 - ptr.z) * react;
+    }
+  }
+  float qx = point.x - push;
+  float qy = point.y;
+
+  float col = floor(max(qx, 0.0) / cw);
+  float row = floor(max(size.y - qy, 0.0) / ch);
+  float rows = size.y / ch + 1.0;
+  int ci = int(col);
+
+  float lineRow = floor(max(size.y - ch * 0.5, 0.0) / ch);
+  float two = fill >= 1.0 ? 1.0 : 0.0;
+  float topRow = lineRow - two;
+  float upper = row < lineRow ? 1.0 : 0.0;
+  float lowDens = clamp(fill, 0.0, 1.0);
+  float upDens = clamp(0.35 + (fill - 1.0) / 0.2 * 0.65, 0.0, 1.0);
+  float dens = mix(0.15, 1.0, upper > 0.5 ? upDens : lowDens);
+  float present = rnd(ci * 6007 + int(row) * 31 + 17) < dens ? 1.0 : 0.0;
+  float onLine = gauge * ((row >= topRow && row <= lineRow) ? 1.0 : 0.0);
+  float below = gauge * (row > lineRow ? 1.0 : 0.0);
+  float lineY = size.y - (lineRow + 1.0) * ch;
+
+  float lit = 0.0, head = 0.0, splash = 0.0;
+  for (int salt = 0; salt < 2; salt++) {
+    int k = ci * 4 + salt * 7919;
+    float sp = (7.0 + 12.0 * rnd(k + 1)) * speed;
+    float loop = rows * (1.3 + 2.2 * rnd(k + 2));
+    float tr = (6.0 + 20.0 * rnd(k + 3)) * trail;
+    float start = rnd(k + 4) * loop;
+    float h = mod(time * sp + start, loop);
+    float a = mod(h - row, loop);
+    lit = max(lit, exp(-a / max(tr, 1.0)));
+    head = max(head, a < 1.0 ? 1.0 : 0.0);
+    splash = max(splash, exp(-mod(h - topRow, loop) / 2.5));
+  }
+
+  int cell = ci * 7919 + int(row) * 2903;
+  float mutates = max(rnd(cell + 11) < 0.1 ? 1.0 : 0.0, onLine);
+  float tick = floor(time * (0.4 + rnd(cell + 12))) * mutates;
+  uint g = hsh(uint(cell + int(tick) * 104729));
+
+  float lx = qx - col * cw;
+  float ly = qy - (size.y - (row + 1.0) * ch);
+  if ((g & 65536u) != 0u) lx = cw - lx;
+  vec2 p = vec2(lx, ly);
+
+  float gx = cw * 0.19, gw = cw * 0.62, gy = ch * 0.13, gh = ch * 0.74;
+  float d = 99.0;
+  for (int n = 0; n < 4; n++) {
+    int pk = int(mod(float((g >> uint(n * 4)) & 15u), 12.0));
+    vec4 s = SEG[pk];
+    vec2 a = vec2(gx + s.x * gw, gy + s.y * gh);
+    vec2 b = vec2(gx + s.z * gw, gy + s.w * gh);
+    bool use = n < 3 || (g & 131072u) != 0u;
+    d = min(d, use ? seg(p, a, b) : 99.0);
+  }
+
+  float stroke = cw * 0.055;
+  float ink = smoothstep(stroke + 0.6, stroke, d);
+  float halo = exp(-d * 6.0 / cw) * glow;
+  float bright = min(lit + wave * 0.9, 1.4);
+
+  vec3 green = vec3(0.1, 1.0, 0.36);
+  vec3 white = vec3(0.86, 1.0, 0.9);
+  vec3 cyan = vec3(0.1, 0.85, 1.0);
+  vec3 rainHue = mix(green, cyan, coldOn);
+  vec3 tint = mix(rainHue, white, head);
+  vec3 bg = vec3(0.004, 0.016, 0.008);
+  vec3 glyph = tint * (ink + halo * (0.35 + head * 0.5)) * bright;
+
+  float fl = fill;
+  vec3 amber = vec3(1.0, 0.86, 0.22);
+  vec3 red = vec3(1.0, 0.26, 0.2);
+  vec3 gaugeTint = mix(mix(green, amber, smoothstep(0.55, 0.65, fl)), red, smoothstep(0.95, 1.0, fl));
+  float pulse = fl >= 1.0 ? 0.85 + 0.15 * sin(time * 1.6) : 1.0;
+  float hit = splash * (row == topRow ? 1.0 : 0.0);
+  vec3 lineTint = mix(gaugeTint, white, hit * 0.5);
+  float lineBright = (0.35 * present + hit * 1.1) * pulse;
+  vec3 lineGlyph = lineTint * (ink + halo * (0.4 + hit * 0.8)) * lineBright;
+  float floorGlow = below * exp(-max(lineY - qy, 0.0) / (ch * 1.5)) * 0.08 * pulse;
+  vec3 dark = bg + mix(glyph, lineGlyph, onLine) * (1.0 - below) + gaugeTint * floorGlow;
+
+  vec3 paper = vec3(0.945, 0.925, 0.882);
+  vec3 navy = vec3(0.059, 0.165, 0.267);
+  vec3 teal = vec3(0.106, 0.475, 0.494);
+  vec3 violet = vec3(0.353, 0.31, 0.627);
+  vec3 inkHue = mix(teal, violet, coldOn);
+  vec3 inkTint = mix(inkHue, navy, head);
+  float rainA = clamp((ink + halo * (0.2 + head * 0.3)) * bright, 0.0, 1.0) * 0.78;
+  vec3 lGreen = vec3(0.184, 0.49, 0.31);
+  vec3 lAmber = vec3(0.659, 0.435, 0.078);
+  vec3 lRed = vec3(0.702, 0.212, 0.173);
+  vec3 lGauge = mix(mix(lGreen, lAmber, smoothstep(0.55, 0.65, fl)), lRed, smoothstep(0.95, 1.0, fl));
+  vec3 lLine = mix(lGauge, navy, hit * 0.5);
+  float lineA = clamp((ink + halo * (0.25 + hit * 0.5)) * lineBright, 0.0, 1.0) * 0.85;
+  vec3 lTint = mix(inkTint, lLine, onLine);
+  float lA = mix(rainA, lineA, onLine) * (1.0 - below);
+  vec3 lit2 = mix(paper, lTint, lA);
+  vec3 clear = mix(lit2, lGauge, floorGlow * 1.5);
+
+  outColor = vec4(mix(dark, clear, lightOn), 1.0);
+}`
+
+const VS = `#version 300 es
+in vec2 pos; void main(){ gl_Position = vec4(pos, 0.0, 1.0); }`
+const sh = (type, src) => {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s)
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { document.title = 'GLSL error'; throw new Error(gl.getShaderInfoLog(s)) }
+  return s
+}
+const prog = gl.createProgram()
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog)
+gl.useProgram(prog)
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+const loc = gl.getAttribLocation(prog, 'pos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+const u = (n) => gl.getUniformLocation(prog, n)
+// One frame: s = { time, ptr: [x, y, age, down], live }
+function step(s) {
+  gl.viewport(0, 0, W, H)
+  gl.uniform2f(u('size'), W, H)
+  gl.uniform1f(u('time'), s.time)
+  for (const k of Object.keys(U)) gl.uniform1f(u(k), U[k])
+  gl.uniform4f(u('ptr'), ...s.ptr)
+  gl.uniform1f(u('live'), s.live)
+  gl.drawArrays(gl.TRIANGLES, 0, 3)
+}
+// ---- Live web version (generated by tools/make-web.ps1; edit rain-preview.html) ----
+// Query: mode=auto (default, follows the system) | light | dark; fill=0.35 the context
+//        gauge (0 to 1.2), gauge=0 hides it; cold=1 the cold-cache tint;
+//        colw=5 column width (5 to 16); clean=1 hides the caption
+const mq = matchMedia('(prefers-color-scheme: light)')
+const mode = Q.get('mode') || 'auto'
+const coldBit = Q.get('cold') === '1' ? 1 : 0
+const applyMode = () => {
+  const light = mode === 'light' || (mode === 'auto' && mq.matches)
+  U.state = coldBit + (light ? 2 : 4)
+  document.body.classList.toggle('light', light)
+}
+applyMode(); mq.addEventListener('change', applyMode)
+let tt = num('t0', 40), last = performance.now(), cur = [-999, -999], inside = 0, pressAt = -9
+addEventListener('pointermove', e => { cur = [e.clientX, H - e.clientY]; inside = 1 })
+addEventListener('pointerdown', e => { cur = [e.clientX, H - e.clientY]; inside = 1; pressAt = tt })
+document.documentElement.addEventListener('pointerleave', () => { inside = 0 })
+let resizing; addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => location.reload(), 400) })
+const frame = (now) => {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now
+  if (!document.hidden) {
+    tt += dt
+    const age = tt - pressAt
+    step({ time: tt, ptr: [cur[0], cur[1], age, age < 1.5 ? 1 : 0], live: inside })
+  }
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+<a id="cap" href="https://github.com/MoebiuS451/claude-desktop-matrix-rain">Matrix Rain · a Claude Code mod · MIT</a>
+<script>if (new URLSearchParams(location.search).get('clean') === '1') document.getElementById('cap').remove()</script>
+</body>
+</html>

@@ -1,45 +1,81 @@
 {
   "name": "matrix-rain",
-  "version": "0.6.4",
-  "description": "Animated digital rain behind the Claude app (desktop and mobile): a dark phosphor-green theme, or a light \"Ink\" theme (navy ink on paper). Released 2026-11-30.",
-  "author": { "name": "Olivier BERTHIER Msc" },
+  "version": "0.7.0",
+  "description": "Animated digital rain behind the Claude desktop app that follows its light or dark mode: phosphor green on black, or \"Ink\" (navy ink on paper) in light mode, with a context gauge and a cold-cache tint. Released 2026-12-01.",
+  "author": {
+    "name": "Olivier BERTHIER Msc"
+  },
   "homepage": "https://github.com/MoebiuS451/claude-desktop-matrix-rain",
   "repository": "https://github.com/MoebiuS451/claude-desktop-matrix-rain",
   "license": "MIT",
   "userConfig": {
-    "theme": {
+    "mode": {
       "type": "string",
-      "title": "Theme",
-      "description": "dark: phosphor green on black. light: \"Ink\", navy and teal ink on off-white paper, navy text.",
-      "options": ["dark", "light"],
-      "default": "dark"
+      "title": "Mode",
+      "description": "auto: follow the app's light or dark mode. dark: phosphor green on black. light: \"Ink\", navy and teal ink on off-white paper. dark and light force that mode on the app.",
+      "options": [
+        "auto",
+        "dark",
+        "light"
+      ],
+      "default": "auto"
     },
     "density": {
       "type": "string",
       "title": "Column density",
       "description": "Column width: very-dense (5 pt), dense (7 pt), normal (9 pt), wide (13 pt). Pick it for your screen's resolution.",
-      "options": ["very-dense", "dense", "normal", "wide"],
+      "options": [
+        "very-dense",
+        "dense",
+        "normal",
+        "wide"
+      ],
       "default": "very-dense"
     },
     "speed": {
       "type": "string",
       "title": "Fall speed",
       "description": "How fast the heads fall.",
-      "options": ["slow", "normal", "fast"],
+      "options": [
+        "slow",
+        "normal",
+        "fast"
+      ],
       "default": "normal"
     },
     "trail": {
       "type": "string",
       "title": "Trail length",
       "description": "How long glyphs take to fade behind the head.",
-      "options": ["short", "normal", "long"],
+      "options": [
+        "short",
+        "normal",
+        "long"
+      ],
       "default": "normal"
     },
     "glow": {
       "type": "string",
       "title": "Glow",
       "description": "Strength of the glow around the glyphs.",
-      "options": ["none", "soft", "normal", "strong"],
+      "options": [
+        "none",
+        "soft",
+        "normal",
+        "strong"
+      ],
+      "default": "normal"
+    },
+    "veil": {
+      "type": "string",
+      "title": "Glass",
+      "description": "How much the glass behind the conversation hides the rain: transparent, clear, normal, frosted.",
+      "options": [
+        "transparent",
+        "clear",
+        "normal",
+        "frosted"
+      ],
       "default": "normal"
     },
     "pointer": {
@@ -53,6 +89,17 @@
       "title": "Context gauge",
       "description": "The rain lands on a live line at the bottom of the screen that fills in and turns from green to amber to red as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70%).",
       "default": true
+    },
+    "theme": {
+      "type": "string",
+      "title": "Theme (before 0.7)",
+      "description": "Kept for settings saved before 0.7: dark or light still forces that mode while Mode is on auto. Leave it on auto and use Mode.",
+      "options": [
+        "auto",
+        "dark",
+        "light"
+      ],
+      "default": "auto"
     }
   }
 }

@@ -3,7 +3,7 @@
 // ripple of light on each click. Settings come from the mod through `values`.
 import {
   abs, clamp, dot, exp, floor, int, length, max, min, mix, mod, picture, pointers,
-  shader, sin, size, smoothstep, sqrt, table, time, unsigned, values, vec2, vec3, vec4,
+  scene, shader, sin, size, smoothstep, sqrt, step, table, time, unsigned, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
 import type { int as Int, vec2 as V2 } from 'claude-code/shader'
 
@@ -15,7 +15,7 @@ const v = values({
   react: [0, 1],    // 1: react to the pointer and clicks
   gauge: [0, 1],    // 1 : jauge de contexte (ligne vivante en bas)
   fill: [0, 1.2],   // fill against the relaunch threshold (1 = threshold)
-  state: [0, 3],    // +1: cold cache (cyan rain, violet in light); +2: light "Ink" theme
+  state: [0, 7],    // +1 cold cache (cyan rain, violet in light); +2 light "Ink" forced; +4 dark forced
 })
 
 // Glyph strokes in a 0..1 box (y up): x1, y1, x2, y2
@@ -57,9 +57,13 @@ function seg(p: V2, a: V2, b: V2): number {
 }
 
 const rain = picture(px => {
-  // At most 8 values per shader: cold cache and theme share `state`.
-  const lightOn = v.state >= 1.5 ? 1 : 0
-  const coldOn = v.state - lightOn * 2 >= 0.5 ? 1 : 0
+  // At most 8 values per shader: cold cache and mode share `state`. On auto the
+  // mode is read off the still picture under the shader: its ground, bare along
+  // the left edge, turns to paper when the app shows light (scene.ts).
+  const coldOn = mod(floor(v.state), 2)
+  const lightForced = mod(floor(v.state / 2), 2)
+  const darkForced = mod(floor(v.state / 4), 2)
+  const lightOn = clamp(max(lightForced, step(0.5, scene.sample(vec2(0.002, 0.5)).r)) - darkForced, 0, 1)
   const cw = max(v.colw, 5)
   const ch = cw * 1.18
 

@@ -1,25 +1,54 @@
+# Matrix Rain
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
+[![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
+[![Version](https://img.shields.io/badge/version-0.7.0-blue.svg)](.claude-plugin/plugin.json)
+[![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#install)
+[![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2f7d4f.svg)](#light-and-dark)
+
+*Animated digital rain behind the Claude desktop app: phosphor green on black, or ink on paper.* A Claude Code mod.
+
 English | [Français](README.fr.md)
 
-# matrix-rain
+![Dark theme and light "Ink" theme](docs/preview.png?v=2026-12-01)
 
-![Dark theme and light "Ink" theme](docs/preview.png)
+**Try it in a browser**: [web-version/index.html](web-version/index.html) runs the same shader live in a page, with the pointer, following your system's light or dark mode ([open it directly](https://raw.githack.com/MoebiuS451/claude-desktop-matrix-rain/main/web-version/index.html)).
 
-A mod for the Claude Code desktop app: a dark phosphor-green theme with animated digital rain in the
-background.
+## What it does
 
-- On desktop the rain runs on the GPU: a fixed glyph grid, white heads that write as they fall, a trail that
-  fades in place, a glow, columns that part under the mouse and a ripple of light on each click.
-- With reduced motion, or when the GPU cannot keep up, a lighter SVG version takes over.
-- Not supported on phones: the Claude app for iPhone cannot install plugins, and the mod was observed not
-  to display on a smartphone.
-- The terminal and editor extensions draw no theme.
+- **Rain on the GPU.** A fixed grid of original vector glyphs; white heads write as they fall, the trail fades in place, a glow surrounds the strokes, and about one cell in ten changes now and then.
+- **The app's light or dark mode, followed** (see [Light and dark](#light-and-dark)): phosphor green on black in dark mode, "Ink" in light mode, navy and teal ink on off-white paper.
+- **The pointer.** Columns part under the mouse; a click sends a ripple of light.
+- **The context gauge.** The rain lands on a live line at the very bottom of the window that fills in and turns from green to amber to red as the thread's context nears its relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70% of the window).
+- **Cold cache.** After an hour without a request (the prompt cache's lifetime) the rain turns cyan (violet ink in light mode); the next request turns it back.
+- **A glass of adjustable transparency** between the rain and the conversation.
+- With Reduce Motion, or when the GPU cannot keep up, a lighter vector version takes over. Not supported on phones: the Claude app for iPhone cannot install plugins. The terminal and editor extensions draw no theme.
+
+## The conversation over the rain
+
+Mockups of the thread with the mode on auto, over a real render of the rain, warm and cold cache (the app's own layout differs in detail):
+
+![The thread in dark mode and in light "Ink" mode, warm cache then cold cache](docs/mockup-palettes.png?v=2026-12-01)
+
+The four glass settings, from `transparent` to `frosted`, in dark and in light:
+
+![The glass behind the conversation: transparent, clear, normal, frosted, in dark and light](docs/mockup-glass.png?v=2026-12-01)
 
 ## Install
 
-Requirements: Claude Code (desktop app or CLI). The repository is public: no GitHub account or sign-in is
-needed to install.
+Requirements: Claude Code, through the Claude desktop app or the CLI. The repository is public: no GitHub account is needed. The plugin is named `matrix-rain`; its marketplace is this repository, `MoebiuS451/claude-desktop-matrix-rain`.
 
-In a terminal (PowerShell on Windows, a shell on macOS or Linux):
+### In the Claude desktop app (Code tab)
+
+`/plugin` does not run in the desktop app's prompt box: install through the app's menus.
+
+1. Click **+** next to the prompt box, then **Plugins**.
+2. Choose **Add marketplace** and enter `MoebiuS451/claude-desktop-matrix-rain`.
+3. Choose **Add plugin**, then **matrix-rain**, and accept the user scope.
+4. Quit the app completely (including its notification-area icon) and reopen it: each thread keeps the plugin version it started with.
+
+### In a terminal (PowerShell, or a shell on macOS or Linux)
 
 1. Add the marketplace:
 
@@ -41,34 +70,33 @@ claude plugin list
 
 Expected: `matrix-rain@matrix-rain`, `Scope: user`, `Status: enabled`.
 
-4. Quit the Claude app completely (including its notification-area icon), then reopen it. Each thread keeps
-   the plugin version loaded when it started: a thread opened before the install does not change.
+4. Quit the Claude app completely and reopen it, or start a new terminal session.
+
+Installed at the user scope from a terminal, the mod also loads in the desktop app's threads.
+
+**Inside a Claude Code terminal session**, the same in one line: `/plugin install matrix-rain --marketplace MoebiuS451/claude-desktop-matrix-rain`. If you use the two `/plugin` commands instead (`/plugin marketplace add …`, then `/plugin install …`), send them **one at a time**: wait for the first to finish (answer `y` to *Add marketplace?*); pasted together, the second line is not run.
+
+Use one background mod at a time: turn off any other background theme.
 
 ### Update
 
 ```
 claude plugin marketplace update matrix-rain
+```
+
+```
 claude plugin update matrix-rain@matrix-rain
 ```
 
-Then restart the app (step 4).
-
-The **Update** button on the plugin's page (desktop app, Settings) compares the installed version with the
-local copy of the marketplace catalogue, not with GitHub: it stays greyed out until that catalogue is
-refreshed (`claude plugin marketplace update matrix-rain`). A new version is only detected when the
-`version` field of `.claude-plugin/plugin.json` changes.
+Then restart the app. The **Update** button on the plugin's page in the desktop app compares with the local copy of the marketplace, not with GitHub: it stays greyed out until the first command above has run.
 
 ### Automatic updates
 
-Claude Code only refreshes Anthropic's official marketplaces on its own; for a third-party marketplace like
-this one, automatic updates are off by default. To turn them on, in `~/.claude/settings.json`
-(`%USERPROFILE%\.claude\settings.json` on Windows):
+For a third-party marketplace, automatic updates are off by default. To turn them on, merge into `~/.claude/settings.json` (`%USERPROFILE%\.claude\settings.json` on Windows):
 
 ```json
 {
-  "env": {
-    "FORCE_AUTOUPDATE_PLUGINS": "1"
-  },
+  "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
   "extraKnownMarketplaces": {
     "matrix-rain": {
       "source": { "source": "github", "repo": "MoebiuS451/claude-desktop-matrix-rain" },
@@ -78,17 +106,7 @@ this one, automatic updates are off by default. To turn them on, in `~/.claude/s
 }
 ```
 
-- `autoUpdate: true` turns updates on for this marketplace (the same as the **auto-update** setting in the
-  Marketplaces tab of `/plugin`, in a terminal session).
-- `FORCE_AUTOUPDATE_PLUGINS` is needed with the desktop app: it starts Claude Code with
-  `DISABLE_AUTOUPDATER=1`, which also turns off plugin auto-updates; this variable brings them back for plugins
-  only.
-- Merge these keys with the ones already in the file; do not replace it.
-- The update runs in an interactive session within ten minutes of the first message; the new version loads
-  the next time the app starts.
-
-Reference: [Plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces) and
-[Discover plugins](https://code.claude.com/docs/en/discover-plugins).
+`FORCE_AUTOUPDATE_PLUGINS` is needed with the desktop app, which starts Claude Code with auto-updates off. The update runs within ten minutes of a session's first message; the new version loads the next time the app starts. Reference: [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces).
 
 ### Uninstall
 
@@ -96,32 +114,29 @@ Reference: [Plugin marketplaces](https://code.claude.com/docs/en/plugin-marketpl
 claude plugin uninstall matrix-rain@matrix-rain
 ```
 
-Author: Olivier BERTHIER Msc (MoebiuS451).
-
-MIT licence: see the `LICENSE` file.
-
 ## Settings
 
-| Setting | Values | Default |
+Two ways to change them:
+
+1. **The settings dialog.** Desktop app: click **+** next to the prompt box, **Plugins**, then **matrix-rain** and its settings; save, then start a new thread. Terminal session: `/plugin`, **Installed**, **matrix-rain**, **Configure**. From a shell: `claude plugin configure matrix-rain@matrix-rain`. These are kept by Claude Code and apply to every new thread.
+2. **The command, live.** In any thread, `/matrix-rain` lists the settings and their current values; `/matrix-rain <setting> <value>` changes one at once, for example `/matrix-rain mode light`, `/matrix-rain density dense`, `/matrix-rain veil frosted`. The change is kept by the mod across threads and overrides the dialog until `/matrix-rain reset`. Two previews last for the thread only: `/matrix-rain cold on` (the cold cache) and `/matrix-rain fill 1.05` (the gauge past the threshold). The command also works where the app shows no settings page, such as a mod loaded for one session.
+
+| Setting (command name) | Values (default in bold) | What it does |
 | :-- | :-- | :-- |
-| `theme` | `dark` (phosphor green on black), `light` ("Ink", ink on paper) | `dark` |
-| `density` | `very-dense` (5 pt), `dense` (7 pt), `normal` (9 pt), `wide` (13 pt), for your screen's resolution | `very-dense` |
-| `speed` | `slow`, `normal`, `fast` | `normal` |
-| `trail` | `short`, `normal`, `long` | `normal` |
-| `glow` | `none`, `soft`, `normal`, `strong` | `normal` |
-| `pointer` | `true` / `false` | `true` |
-| `gauge` | `true` / `false`: context gauge drawn as a live line | `true` |
+| Mode (`mode`) | **auto**, dark, light | auto follows the app's light or dark mode. dark (phosphor green on black) or light ("Ink") forces that mode on the app and tints the glass. |
+| Column density (`density`) | **very-dense**, dense, normal, wide | Column width: 5, 7, 9 or 13 pt. Pick it for your screen's resolution. |
+| Fall speed (`speed`) | slow, **normal**, fast | How fast the heads fall. |
+| Trail length (`trail`) | short, **normal**, long | How long glyphs take to fade behind the head. |
+| Glow (`glow`) | none, soft, **normal**, strong | The glow round the glyphs. |
+| Glass (`veil`) | transparent, clear, **normal**, frosted | How much the glass hides the rain behind the conversation (see the mockups above). |
+| Pointer reaction (`pointer`) | **on**, off | Columns part under the mouse, a click sends a ripple. |
+| Context gauge (`gauge`) | **on**, off | The live line at the bottom (see below). |
 
-Upgrading from 0.6.0 or earlier: the setting values were French (`sombre`, `clair`, `tres-dense`, `normale`,
-`lente`…). Claude Code treats a stored value that is no longer listed as unset, so those settings fall back to
-their defaults until you set them again with `claude plugin configure matrix-rain@matrix-rain`.
+Upgrading from 0.6: the old `theme` setting (`dark` or `light`) still forces its mode while `mode` stays on auto, so nothing changes until you choose. To follow the app, set **Theme (before 0.7)** to `auto` in the dialog, or run `/matrix-rain mode auto`, which overrides it.
 
-### Light "Ink" theme
+### Light and dark
 
-`theme: light` replaces the phosphor-green terminal with ink on paper: an off-white background, navy text and
-serif headings. The rain keeps its motion but changes its gesture: each head is a drop of navy ink that writes
-its cell, then the mark dries to teal and sinks into the paper. A light veil passes over the rain so the text
-stays in front (main text at 12.7:1 on the page).
+With `mode` at **auto** (the default) the mod follows the light or dark mode chosen in the app and never imposes one. Dark mode is a phosphor-green terminal: green-black surfaces, pale green text set in mono. Light mode, "Ink", is ink on paper: each head is a drop of navy ink that writes its cell, then the mark dries to teal and sinks into the paper; the text is navy on an off-white page (12.7:1). `dark` or `light` forces one mode whatever the app shows, with that mode's own message borders and, in light, serif headings.
 
 | Element | Dark | Light "Ink" |
 | :-- | :-- | :-- |
@@ -134,49 +149,47 @@ stays in front (main text at 12.7:1 on the page).
 
 ### Context gauge
 
-The rain lands on a line of live glyphs at the very bottom of the screen; each drop that reaches it leaves a
-flash. The line fills in as the thread's context fills: 15% of its cells when empty, all of them at the
-threshold. The fill is measured against the thread's **relaunch threshold**, not the whole window: ~250K tokens
-for Opus, ~200K for Sonnet, 70% of the window for Haiku, 75% for any other model.
+The rain lands on a line of live glyphs at the very bottom of the window; each drop that reaches it leaves a flash. The line fills in as the thread's context fills: 15% of its cells when empty, all of them at the threshold. The fill is measured against the thread's **relaunch threshold**, not the whole window: ~250K tokens for Opus, ~200K for Sonnet, 70% of the window for Haiku, 75% for any other model.
 
 - Green under 60% of the threshold, amber from 60 to 100%, red past it, with a slow pulse.
-- At the threshold (red), a second, half-dense line appears above it and fills in past it: time to relaunch
-  the thread or compact.
-- Updated at the end of each turn; nothing before the first reply or right after a compaction.
+- At the threshold, a second, half-dense line appears above it and fills in past it: time to relaunch the thread or compact.
+- Updated at the end of each turn; nothing before the first reply or right after a compaction. The fallback vector version has no gauge.
 
 ### Cold cache
 
-When the thread goes more than an hour without a request (the prompt cache's lifetime), the rain turns from
-green to **cyan** (from teal to **violet** in the light theme): the next reply will re-read the whole context
-at full price. It turns green again with the next request. A thread reopened after a long pause shows cyan at
-once.
+When the thread goes more than an hour without a request (the prompt cache's lifetime), the rain turns from green to **cyan** (from teal to **violet** in light mode): the next reply will re-read the whole context at full price. It turns back with the next request. A thread reopened after a long pause shows cold at once.
 
-- Desktop only: the fallback SVG version has no gauge.
+## How it works
 
-Settings: `claude plugin configure matrix-rain@matrix-rain` lists the options and their state. The `/plugin`
-dialogs are not available in desktop app sessions. Every option is optional: unset, the defaults apply.
+`hooks/rain-shader.ts` is written in the app's shader language and checked by `claude plugin validate` (about 10 ms a frame on a weak GPU, 6 ms on a fast one, at 30 fps): two streams per column with their own speed, pause and trail, glyphs drawn as four strokes from a table of twelve, the pointer's push and ripple, the gauge line. The still vector picture (`hooks/scene.ts`, written by `gen-rain.mjs`) shows instead under Reduce Motion or on a GPU too weak; its ground follows the app's mode, and the shader learns that mode by reading the picture's left edge, kept bare for it.
 
-## What the mod changes
-
-The mod is a hooks module (`hooks/register.tsx`). It writes no file and reads none but the last-modified time of the thread's own transcript (cold-cache fallback, never the content); it runs no program, sends nothing
-over the network and touches neither prompts, replies nor tool calls.
+`hooks/register.tsx` builds the theme with `makeColors`, measures the context against the relaunch threshold, and keeps the time of the last request per thread in the mod's store to show the cold cache.
 
 | Hook | Effect |
 | :-- | :-- |
-| `session.start` | Applies the chosen theme, dark or light (colours, background, message style); measures the context for the gauge; reads back the thread's last request time (for a thread with none recorded, the last-modified time of its own transcript, never the content) and deletes those older than three days; checks every 30 s whether the cache is cold. Shows a notification if the desktop cannot draw the rain, and a status-line message if the theme is not applied. |
-| `ui.render` (`Backdrop`) | Draws the rain in the background (desktop); elsewhere, leaves the default background. |
-| `turn.step` | Notes the time of each main-thread request (not subagents'), for the switch to cyan. |
+| `session.start` | Reads the settings kept by `/matrix-rain`, registers the command, applies the theme (colors, background, message style), measures the context, reads back the thread's last request time (for a thread with none recorded, the last-modified time of its own transcript, never the content) and forgets those older than three days; checks every 30 s whether the cache is cold. |
+| `ui.render` (`Backdrop`) | Draws the rain behind the app (desktop); elsewhere, leaves the default background. |
+| `command.run` (`matrix-rain`) | Lists, changes or resets the settings; previews the cold cache and the gauge. |
+| `turn.step` | Notes the time of each main-thread request (not subagents'), for the cold cache. |
 | `classic.SessionStart` | When a thread is resumed or forked, reads the time since its last reply, given by the app. |
 | `session.measure` | Updates the gauge when the thread's context changes (if `gauge` is on). |
 
-The only data kept between sessions: the time of each thread's last request (key `last:<thread id>` in the
-plugin's storage), deleted after three days without activity.
+The mod writes no file, runs no program, sends nothing over the network and touches neither prompts, replies nor tool calls. Kept between sessions: the settings chosen with `/matrix-rain` (key `tune`) and the time of each thread's last request (key `last:<thread id>`, deleted after three days without activity).
 
-## Regenerate the fallback SVG scene
+### Tools
 
-```
-node gen-rain.mjs hooks/scene.ts 0.54
-```
+`tools/rain-preview.html` is a WebGL2 copy of the shader (`state=` +1 cold, +2 light, +4 dark; `scene=light` for the app in light mode on auto; `fill=`, `colw=`, `t0=`, `live=1`) for renders outside the app: `rain-shoot.ps1` shoots a frame in headless Edge, `mockups.ps1` renders the mockups above (with `mockup.html` and `tile.py`), `make-web.ps1` builds `web-version/index.html` from it. `node gen-rain.mjs hooks/scene.ts` writes the vector scene (under 131,072 characters).
 
-Writes both scenes (dark and light, same layout). The second argument is the share of columns drawn; each
-scene must stay under 131,072 characters.
+## Credits and licence
+
+- Author: **Olivier BERTHIER Msc** ([MoebiuS451](https://github.com/MoebiuS451)).
+- Code: MIT, © Olivier BERTHIER Msc 2026. See [LICENSE](LICENSE).
+- The glyphs are original vector strokes; no character set, image or sound from any film is used.
+
+## Links
+
+- Repository: [MoebiuS451/claude-desktop-matrix-rain](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
+- Live web version: [web-version/index.html](web-version/index.html)
+- Listed on [buildwithclaude.com/themes](https://buildwithclaude.com/themes)
+- Other Claude desktop themes by the same author: [claude-desktop-fourfiveone](https://github.com/MoebiuS451/claude-desktop-fourfiveone), [claude-desktop-event-horizon](https://github.com/MoebiuS451/claude-desktop-event-horizon), [claude-desktop-blue-marble](https://github.com/MoebiuS451/claude-desktop-blue-marble)
+- Claude Code: [plugins](https://code.claude.com/docs/en/plugins), [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces), [discover plugins](https://code.claude.com/docs/en/discover-plugins)
