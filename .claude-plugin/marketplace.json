@@ -1,6 +1,6 @@
 {
   "name": "desktop-matrix-rain",
-  "description": "Marketplace for the matrix-rain plugin: a phosphor-green theme with animated digital rain and a context gauge for the Claude app.",
+  "description": "Marketplace for Desktop Matrix Rain (plugin desktop-matrix-rain): a phosphor-green theme with animated digital rain and a context gauge for the Claude app.",
   "owner": { "name": "MoebiuS451" },
-  "plugins": [{ "name": "desktop-matrix-rain", "source": "./", "homepage": "https://github.com/MoebiuS451/claude-desktop-matrix-rain" }]
+  "plugins": [{ "name": "desktop-matrix-rain", "source": "./", "author": { "name": "Olivier BERTHIER Msc" }, "homepage": "https://github.com/MoebiuS451/claude-desktop-matrix-rain", "category": "appearance" }]
 }

@@ -43,29 +43,31 @@ Les quatre réglages du verre, de `transparent` à `frosted`, en sombre et en cl
 
 ## Installation
 
-Prérequis : Claude Code, par l'app Claude desktop ou la CLI. Le dépôt est public : aucun compte GitHub n'est nécessaire. Le plugin s'appelle `desktop-matrix-rain` ; sa marketplace est ce dépôt, `MoebiuS451/claude-desktop-matrix-rain`.
+Prérequis : Claude Code, par l'app Claude desktop ou la CLI. Le dépôt est public : aucun compte GitHub n'est nécessaire. Le plugin s'appelle `desktop-matrix-rain` ; il figure, avec les autres thèmes Desktop, dans la marketplace `moebius451`, `MoebiuS451/claude-plugins`.
 
-### Dans l'app Claude desktop (onglet Code)
+Déjà installé depuis la marketplace propre à ce dépôt (`desktop-matrix-rain@desktop-matrix-rain`) ? Il continue de marcher et de se mettre à jour ; pour passer à `moebius451`, le désinstaller, puis l'installer comme ci-dessous (les réglages suivent le nom du plugin).
 
-`/plugin` ne fonctionne pas dans la zone de saisie de l'app desktop : installer par les menus de l'app.
+### Dans l'app Claude pour ordinateur (onglet Code)
+
+`/plugin` ne fonctionne pas dans la zone de saisie de l'app : installer par les menus.
 
 1. Cliquer sur **+** à côté de la zone de saisie, puis **Plugins**.
-2. Choisir **Add marketplace** et saisir `MoebiuS451/claude-desktop-matrix-rain`.
+2. Choisir **Add marketplace** et saisir `MoebiuS451/claude-plugins`.
 3. Choisir **Add plugin**, puis **desktop-matrix-rain**, et accepter la portée utilisateur.
-4. Quitter entièrement l'app (icône de la zone de notification comprise) et la rouvrir : chaque fil garde la version du plugin chargée à son démarrage.
+4. Quitter complètement l'app (icône de la zone de notification comprise) et la rouvrir : chaque fil garde la version du plugin de son démarrage.
 
 ### Dans un terminal (PowerShell, ou un shell sous macOS ou Linux)
 
 1. Ajouter la marketplace :
 
 ```
-claude plugin marketplace add MoebiuS451/claude-desktop-matrix-rain
+claude plugin marketplace add MoebiuS451/claude-plugins
 ```
 
 2. Installer le plugin (portée utilisateur) :
 
 ```
-claude plugin install desktop-matrix-rain@desktop-matrix-rain
+claude plugin install desktop-matrix-rain@moebius451
 ```
 
 3. Vérifier :
@@ -74,50 +76,50 @@ claude plugin install desktop-matrix-rain@desktop-matrix-rain
 claude plugin list
 ```
 
-Attendu : `desktop-matrix-rain@desktop-matrix-rain`, `Scope: user`, `Status: enabled`.
+Attendu : `desktop-matrix-rain@moebius451`, `Scope: user`, `Status: enabled`.
 
-4. Quitter entièrement l'app Claude et la rouvrir, ou ouvrir une nouvelle session de terminal.
+4. Quitter complètement l'app Claude et la rouvrir, ou ouvrir une nouvelle session de terminal.
 
-Installé en portée utilisateur depuis un terminal, le mod se charge aussi dans les fils de l'app desktop.
+Installé en portée utilisateur depuis un terminal, le mod se charge aussi dans les fils de l'app.
 
-**Dans une session Claude Code en terminal**, la même chose en une ligne : `/plugin install desktop-matrix-rain --marketplace MoebiuS451/claude-desktop-matrix-rain`. Avec les deux commandes `/plugin` (`/plugin marketplace add …`, puis `/plugin install …`), les envoyer **une par une** : attendre la fin de la première (répondre `y` à *Add marketplace?*) ; collées ensemble, la seconde ligne n'est pas exécutée.
+**Dans une session Claude Code en terminal**, la même chose en une ligne : `/plugin install desktop-matrix-rain --marketplace MoebiuS451/claude-plugins`. Avec les deux commandes `/plugin` (`/plugin marketplace add …`, puis `/plugin install …`), les envoyer **une par une** : attendre la fin de la première (répondre `y` à *Add marketplace?*) ; collées ensemble, la seconde ligne n'est pas exécutée.
 
-Un seul mod de fond à la fois : désactiver tout autre thème de fond.
+Un seul mod de fond à la fois : désactiver tout autre thème de fond (blue-marble par exemple).
 
 ### Mise à jour
 
 ```
-claude plugin marketplace update desktop-matrix-rain
+claude plugin marketplace update moebius451
 ```
 
 ```
-claude plugin update desktop-matrix-rain@desktop-matrix-rain
+claude plugin update desktop-matrix-rain@moebius451
 ```
 
-Puis redémarrer l'app. Le bouton **Update** de la page du plugin dans l'app desktop compare avec la copie locale de la marketplace, pas avec GitHub : il reste grisé tant que la première commande ci-dessus n'a pas tourné.
+Puis redémarrer l'app. Le bouton **Update** de la page du plugin dans l'app compare avec la copie locale de la marketplace, pas avec GitHub : il reste grisé tant que la première commande n'a pas tourné.
 
-### Mise à jour automatique
+### Mises à jour automatiques
 
-Pour une marketplace tierce, la mise à jour automatique est désactivée par défaut. Pour l'activer, fusionner dans `~/.claude/settings.json` (`%USERPROFILE%\.claude\settings.json` sous Windows) :
+Pour une marketplace tierce, elles sont désactivées par défaut. Pour les activer, fusionner dans `~/.claude/settings.json` (`%USERPROFILE%\.claude\settings.json` sous Windows) :
 
 ```json
 {
   "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
   "extraKnownMarketplaces": {
-    "desktop-matrix-rain": {
-      "source": { "source": "github", "repo": "MoebiuS451/claude-desktop-matrix-rain" },
+    "moebius451": {
+      "source": { "source": "github", "repo": "MoebiuS451/claude-plugins" },
       "autoUpdate": true
     }
   }
 }
 ```
 
-`FORCE_AUTOUPDATE_PLUGINS` est nécessaire avec l'app desktop, qui lance Claude Code mises à jour coupées. La mise à jour se fait dans les dix minutes suivant le premier message d'une session ; la nouvelle version se charge au démarrage suivant de l'app. Référence : [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces).
+`FORCE_AUTOUPDATE_PLUGINS` est nécessaire avec l'app, qui lance Claude Code mises à jour automatiques désactivées.
 
 ### Désinstallation
 
 ```
-claude plugin uninstall desktop-matrix-rain@desktop-matrix-rain
+claude plugin uninstall desktop-matrix-rain@moebius451
 ```
 
 ## Réglages
