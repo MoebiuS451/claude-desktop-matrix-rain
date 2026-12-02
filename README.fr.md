@@ -2,7 +2,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.7.4-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#installation)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2f7d4f.svg)](#clair-et-sombre)
 
@@ -23,6 +23,7 @@ Le README anglais fait foi ; celui-ci en est la traduction.
 - **Le pointeur.** Les colonnes s'écartent sous la souris ; un clic envoie une onde de lumière.
 - **La jauge de contexte.** La pluie finit sa chute sur une ligne vivante tout en bas de la fenêtre, qui se densifie et passe du vert à l'ambre puis au rouge à mesure que le contexte du fil approche son seuil de relance (Opus ~250K, Sonnet ~200K, Haiku 70 % de la fenêtre).
 - **Cache froid.** Après une heure sans requête (la durée de vie du cache de prompt), la pluie passe au cyan (encre violette en mode clair) ; la requête suivante la ramène.
+- **Claude au travail.** Pendant que Claude réfléchit ou appelle des outils, toutes les colonnes brillent et respirent, de plus en plus à mesure que le tour dure (plafond à 30 s, moitié moins pendant l'écriture). Chaque appel d'outil fait sursauter la lueur. À la réponse, une onde de lumière part de la zone de saisie, comme un clic.
 - **Un verre à transparence réglable** entre la pluie et la conversation.
 - Avec la réduction des animations, ou quand le GPU ne suit pas, une version vectorielle plus légère prend le relais. Pas de prise en charge sur téléphone : l'app Claude pour iPhone ne peut pas installer de plugin. Le terminal et les extensions d'éditeur n'affichent aucun thème.
 
@@ -124,7 +125,7 @@ claude plugin uninstall desktop-matrix-rain@desktop-matrix-rain
 Deux voies pour les changer :
 
 1. **La boîte de dialogue des réglages.** App desktop : cliquer sur **+** à côté de la zone de saisie, **Plugins**, puis **desktop-matrix-rain** et ses réglages ; enregistrer, puis ouvrir un nouveau fil. Session en terminal : `/plugin`, **Installed**, **desktop-matrix-rain**, **Configure**. Depuis un shell : `claude plugin configure desktop-matrix-rain@desktop-matrix-rain`. Ces réglages sont gardés par Claude Code et valent pour chaque nouveau fil.
-2. **La commande, en direct.** Dans n'importe quel fil, `/desktop-matrix-rain` liste les réglages et leurs valeurs ; `/desktop-matrix-rain <réglage> <valeur>` en change un aussitôt, par exemple `/desktop-matrix-rain mode light`, `/desktop-matrix-rain density dense`, `/desktop-matrix-rain veil frosted`. Le changement est gardé par le mod d'un fil à l'autre et prime sur la boîte de dialogue jusqu'à `/desktop-matrix-rain reset`. Deux aperçus ne valent que pour le fil : `/desktop-matrix-rain cold on` (le cache froid) et `/desktop-matrix-rain fill 1.05` (la jauge au-delà du seuil). La commande marche aussi là où l'app n'affiche pas de page de réglages, par exemple pour un mod chargé le temps d'une session.
+2. **La commande, en direct.** Dans n'importe quel fil, `/desktop-matrix-rain` liste les réglages et leurs valeurs ; `/desktop-matrix-rain <réglage> <valeur>` en change un aussitôt, par exemple `/desktop-matrix-rain mode light`, `/desktop-matrix-rain density dense`, `/desktop-matrix-rain veil frosted`. Le changement est gardé par le mod d'un fil à l'autre et prime sur la boîte de dialogue jusqu'à `/desktop-matrix-rain reset`. Deux aperçus ne valent que pour le fil : `/desktop-matrix-rain cold on` (le cache froid) et `/desktop-matrix-rain fill 1.05` (la jauge au-delà du seuil). `/desktop-matrix-rain think demo` joue un tour de 36 s (réflexion, appels d'outils, écriture, réponse) ; `think on`, `tool`, `answer`, `off` tiennent une phase, `think auto` revient au direct. La commande marche aussi là où l'app n'affiche pas de page de réglages, par exemple pour un mod chargé le temps d'une session.
 
 | Réglage (nom de commande) | Valeurs (défaut en gras) | Effet |
 | :-- | :-- | :-- |
@@ -138,6 +139,7 @@ Deux voies pour les changer :
 | Verre (`veil`) | transparent, clear, **normal**, frosted | À quel point le verre masque la pluie derrière la conversation (voir les maquettes ci-dessus). |
 | Réaction au pointeur (`pointer`) | **on**, off | Les colonnes s'écartent sous la souris, un clic envoie une onde. |
 | Jauge de contexte (`gauge`) | **on**, off | La ligne vivante du bas (voir ci-dessous). |
+| Claude au travail (`thinking`) | **on**, off | La lueur pendant que Claude travaille, un sursaut à chaque appel d'outil, une onde à la réponse. |
 
 Mise à jour depuis 0.7.0 ou avant : l'ancien réglage `theme` disparaît. Un fil suit le mode de l'app sauf si `mode` est sur `dark` ou `light`.
 
@@ -176,8 +178,9 @@ Quand le fil passe plus d'une heure sans requête (la durée de vie du cache de 
 | :-- | :-- |
 | `session.start` | Relit les réglages gardés par `/desktop-matrix-rain`, enregistre la commande, applique le thème (couleurs, fond, style des messages), mesure le contexte, relit l'heure de la dernière requête du fil (pour un fil sans heure enregistrée, la date de modification de son propre transcript, jamais son contenu) et oublie celles de plus de trois jours ; vérifie toutes les 30 s si le cache est froid. |
 | `ui.render` (`Backdrop`) | Dessine la pluie derrière l'app (desktop) ; ailleurs, laisse le fond par défaut. |
-| `command.run` (`desktop-matrix-rain`) | Liste, change ou remet à zéro les réglages ; prévisualise le cache froid et la jauge. |
-| `turn.step` | Note l'heure de chaque requête du fil principal (pas des sous-agents), pour le cache froid. |
+| `command.run` (`desktop-matrix-rain`) | Liste, change ou remet à zéro les réglages ; prévisualise le cache froid, la jauge et Claude au travail. |
+| `turn.step` | Note l'heure de chaque requête du fil principal (pas des sous-agents), pour le cache froid ; ne lit que le type de chaque étape (réflexion, texte, appel d'outil), pour Claude au travail. |
+| `turn.start`, `turn.complete` | Début et fin d'un tour du fil principal, pour Claude au travail. |
 | `classic.SessionStart` | À la reprise ou à la duplication d'un fil, lit le temps écoulé depuis sa dernière réponse, fourni par l'app. |
 | `session.measure` | Met la jauge à jour quand le contexte du fil change (si `gauge` est actif). |
 
@@ -185,7 +188,7 @@ Le mod n'écrit aucun fichier, ne lance aucun programme, n'envoie rien sur le r�
 
 ### Outils
 
-`tools/rain-preview.html` est une copie WebGL2 du shader (`state=` +1 froid, +2 clair, +4 sombre ; `scene=light` pour l'app en mode clair sur auto ; `fill=`, `colw=`, `t0=`, `live=1`) pour des rendus hors de l'app : `rain-shoot.ps1` capture une image en Edge sans tête, `mockups.ps1` produit les maquettes ci-dessus (avec `mockup.html` et `tile.py`), `make-web.ps1` en tire `web-version/index.html`. `node gen-rain.mjs hooks/scene.ts` écrit la scène vectorielle (moins de 131 072 caractères).
+`tools/rain-preview.html` est une copie WebGL2 du shader (`state=` +1 froid, +2 clair, +4 sombre ; `scene=light` pour l'app en mode clair sur auto ; `fill=`, `colw=`, `t0=`, `live=1`) pour des rendus hors de l'app : `rain-shoot.ps1` capture une image en Edge sans tête, `mockups.ps1` produit les maquettes ci-dessus (avec `mockup.html` et `tile.py`), `make-web.ps1` en tire `web-version/index.html`. `docs/future-ideas/thinking-mockup.html` garde les cinq réactions comparées avant le choix. `node gen-rain.mjs hooks/scene.ts` écrit la scène vectorielle (moins de 131 072 caractères).
 
 ## Crédits et licence
 

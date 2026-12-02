@@ -1,7 +1,7 @@
 {
   "name": "desktop-matrix-rain",
-  "version": "0.7.3",
-  "description": "Animated digital rain behind the Claude desktop app that follows its light or dark mode: green rain on black in dark mode, navy and teal ink on paper in light mode, three conversation palettes per mode, with a context gauge and a cold-cache tint. Released 2026-12-01.",
+  "version": "0.7.4",
+  "description": "Animated digital rain behind the Claude desktop app that follows its light or dark mode: green rain on black in dark mode, navy and teal ink on paper in light mode, three conversation palettes per mode, with a context gauge, a cold-cache tint, and a glow that rises while Claude works. Released 2026-12-02.",
   "author": {
     "name": "Olivier BERTHIER Msc"
   },
@@ -110,6 +110,12 @@
       "type": "boolean",
       "title": "Context gauge",
       "description": "The rain lands on a live line at the bottom of the screen that fills in and turns from green to amber to red as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70%).",
+      "default": true
+    },
+    "thinking": {
+      "type": "boolean",
+      "title": "Claude at work",
+      "description": "While Claude thinks or calls tools, every column glows and breathes, more and more the longer it works (capped at 30 s, half as much while it writes); each tool call blips the glow. When the answer comes, a ripple of light leaves the prompt box, like a click.",
       "default": true
     }
   }

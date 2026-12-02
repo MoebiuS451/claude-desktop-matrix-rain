@@ -2,7 +2,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.7.4-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#install)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2f7d4f.svg)](#light-and-dark)
 
@@ -21,6 +21,7 @@ English | [Français](README.fr.md)
 - **The pointer.** Columns part under the mouse; a click sends a ripple of light.
 - **The context gauge.** The rain lands on a live line at the very bottom of the window that fills in and turns from green to amber to red as the thread's context nears its relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70% of the window).
 - **Cold cache.** After an hour without a request (the prompt cache's lifetime) the rain turns cyan (violet ink in light mode); the next request turns it back.
+- **Claude at work.** While Claude thinks or calls tools, every column glows and breathes, more and more the longer the turn runs (capped at 30 s, half as much while it writes). Each tool call blips the glow. When the answer comes, a ripple of light leaves the prompt box, like a click.
 - **A glass of adjustable transparency** between the rain and the conversation.
 - With Reduce Motion, or when the GPU cannot keep up, a lighter vector version takes over. Not supported on phones: the Claude app for iPhone cannot install plugins. The terminal and editor extensions draw no theme.
 
@@ -122,7 +123,7 @@ claude plugin uninstall desktop-matrix-rain@desktop-matrix-rain
 Two ways to change them:
 
 1. **The settings dialog.** Desktop app: click **+** next to the prompt box, **Plugins**, then **desktop-matrix-rain** and its settings; save, then start a new thread. Terminal session: `/plugin`, **Installed**, **desktop-matrix-rain**, **Configure**. From a shell: `claude plugin configure desktop-matrix-rain@desktop-matrix-rain`. These are kept by Claude Code and apply to every new thread.
-2. **The command, live.** In any thread, `/desktop-matrix-rain` lists the settings and their current values; `/desktop-matrix-rain <setting> <value>` changes one at once, for example `/desktop-matrix-rain mode light`, `/desktop-matrix-rain density dense`, `/desktop-matrix-rain veil frosted`. The change is kept by the mod across threads and overrides the dialog until `/desktop-matrix-rain reset`. Two previews last for the thread only: `/desktop-matrix-rain cold on` (the cold cache) and `/desktop-matrix-rain fill 1.05` (the gauge past the threshold). The command also works where the app shows no settings page, such as a mod loaded for one session.
+2. **The command, live.** In any thread, `/desktop-matrix-rain` lists the settings and their current values; `/desktop-matrix-rain <setting> <value>` changes one at once, for example `/desktop-matrix-rain mode light`, `/desktop-matrix-rain density dense`, `/desktop-matrix-rain veil frosted`. The change is kept by the mod across threads and overrides the dialog until `/desktop-matrix-rain reset`. Two previews last for the thread only: `/desktop-matrix-rain cold on` (the cold cache) and `/desktop-matrix-rain fill 1.05` (the gauge past the threshold). `/desktop-matrix-rain think demo` plays a 36 s turn (thinking, tool calls, writing, the answer); `think on`, `tool`, `answer`, `off` hold one phase, `think auto` goes back to live. The command also works where the app shows no settings page, such as a mod loaded for one session.
 
 | Setting (command name) | Values (default in bold) | What it does |
 | :-- | :-- | :-- |
@@ -136,6 +137,7 @@ Two ways to change them:
 | Glass (`veil`) | transparent, clear, **normal**, frosted | How much the glass hides the rain behind the conversation (see the mockups above). |
 | Pointer reaction (`pointer`) | **on**, off | Columns part under the mouse, a click sends a ripple. |
 | Context gauge (`gauge`) | **on**, off | The live line at the bottom (see below). |
+| Claude at work (`thinking`) | **on**, off | The glow while Claude works, a blip at each tool call, a ripple at the answer. |
 
 Upgrading from 0.7.0 or earlier: the old `theme` setting is gone. A thread follows the app's mode unless `mode` is set to `dark` or `light`.
 
@@ -174,8 +176,9 @@ When the thread goes more than an hour without a request (the prompt cache's lif
 | :-- | :-- |
 | `session.start` | Reads the settings kept by `/desktop-matrix-rain`, registers the command, applies the theme (colors, background, message style), measures the context, reads back the thread's last request time (for a thread with none recorded, the last-modified time of its own transcript, never the content) and forgets those older than three days; checks every 30 s whether the cache is cold. |
 | `ui.render` (`Backdrop`) | Draws the rain behind the app (desktop); elsewhere, leaves the default background. |
-| `command.run` (`desktop-matrix-rain`) | Lists, changes or resets the settings; previews the cold cache and the gauge. |
-| `turn.step` | Notes the time of each main-thread request (not subagents'), for the cold cache. |
+| `command.run` (`desktop-matrix-rain`) | Lists, changes or resets the settings; previews the cold cache, the gauge and Claude at work. |
+| `turn.step` | Notes the time of each main-thread request (not subagents'), for the cold cache; reads only the kind of each step (thinking, text, tool call), for Claude at work. |
+| `turn.start`, `turn.complete` | Start and end of a main-thread turn, for Claude at work. |
 | `classic.SessionStart` | When a thread is resumed or forked, reads the time since its last reply, given by the app. |
 | `session.measure` | Updates the gauge when the thread's context changes (if `gauge` is on). |
 
@@ -183,7 +186,7 @@ The mod writes no file, runs no program, sends nothing over the network and touc
 
 ### Tools
 
-`tools/rain-preview.html` is a WebGL2 copy of the shader (`state=` +1 cold, +2 light, +4 dark; `scene=light` for the app in light mode on auto; `fill=`, `colw=`, `t0=`, `live=1`) for renders outside the app: `rain-shoot.ps1` shoots a frame in headless Edge, `mockups.ps1` renders the mockups above (with `mockup.html` and `tile.py`), `make-web.ps1` builds `web-version/index.html` from it. `node gen-rain.mjs hooks/scene.ts` writes the vector scene (under 131,072 characters).
+`tools/rain-preview.html` is a WebGL2 copy of the shader (`state=` +1 cold, +2 light, +4 dark; `scene=light` for the app in light mode on auto; `fill=`, `colw=`, `t0=`, `live=1`) for renders outside the app: `rain-shoot.ps1` shoots a frame in headless Edge, `mockups.ps1` renders the mockups above (with `mockup.html` and `tile.py`), `make-web.ps1` builds `web-version/index.html` from it. `docs/future-ideas/thinking-mockup.html` keeps the five reactions compared before choosing. `node gen-rain.mjs hooks/scene.ts` writes the vector scene (under 131,072 characters).
 
 ## Credits and licence
 

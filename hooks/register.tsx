@@ -230,6 +230,7 @@ export const register: Register = (on, options) => {
     veil: Object.keys(VEIL),
     pointer: ['on', 'off'],
     gauge: ['on', 'off'],
+    thinking: ['on', 'off'],
   }
   let tune: Record<string, string> = {}
   // Preview only, never stored: force the cold cache, or a context fill (0 to 1.2)
@@ -250,7 +251,9 @@ export const register: Register = (on, options) => {
   let base: ThemeSetArgs = {}
   let look: ThemeSetArgs = {}
   let scene = rainScene(RAIN_STYLE_AUTO, RAIN_BODY)
-  let tuning = { colw: 5, speed: 1, trail: 1, glow: 1, react: 1, gauge: 1 }
+  let tuning = { colw: 5, speed: 1, trail: 1, glow: 1 }
+  // Fixed switches for `state`: +8 pointer effects, +16 context gauge
+  let switches = 24
   const rebuild = () => {
     mode = modeOf()
     const veilKey = opt('veil')
@@ -269,9 +272,8 @@ export const register: Register = (on, options) => {
       speed: pickNum(SPEED, opt('speed'), 1),
       trail: pickNum(TRAIL, opt('trail'), 1),
       glow: pickNum(GLOW, opt('glow'), 1),
-      react: isOn('pointer') ? 1 : 0,
-      gauge: gaugeOn ? 1 : 0,
     }
+    switches = (isOn('pointer') ? 8 : 0) + (gaugeOn ? 16 : 0)
   }
   rebuild()
 
@@ -304,8 +306,46 @@ export const register: Register = (on, options) => {
     return moved
   }
 
+  // Claude at work: the phase of the main loop's turn (0 idle, 1 thinking or
+  // calling tools, 2 writing text) and a flag raised for 300 ms at each tool call,
+  // at most one every 350 ms (no flashing). Only a state is sent; the shader
+  // times the glow and the answer's ripple from it.
+  let phase = 0
+  let knocking = false
+  let toolAt = 0
+  let phaseForce: number | undefined
+  let demo = 0
+  const toPhase = (p: number): boolean => {
+    const moved = p !== phase
+    phase = p
+    return moved
+  }
+  const knockAt = (now: number): boolean => {
+    if (now - toolAt < 350) {
+      return false
+    }
+    toolAt = now
+    knocking = true
+    return true
+  }
+  const mind = () => (isOn('thinking') || phaseForce !== undefined ? (knocking ? 2 : ([0, 1, 0.55][phaseForce ?? phase] ?? 0)) : 0)
+
+  on('turn.start', async ($, e, next) => {
+    if (e.agentId === undefined && isOn('thinking') && toPhase(1)) {
+      $.ui.invalidate('ui.render')
+    }
+    return next(e)
+  })
+  on('turn.complete', async ($, e, next) => {
+    if (e.agentId === undefined && toPhase(0)) {
+      $.ui.invalidate('ui.render')
+    }
+    return next(e)
+  })
+
   on('turn.step', async function* ($, e, next) {
-    if (e.agentId === undefined) {
+    const main = e.agentId === undefined
+    if (main) {
       lastAt = await $.clock.now()
       if (flip(0)) {
         $.ui.invalidate('ui.render')
@@ -316,7 +356,37 @@ export const register: Register = (on, options) => {
         $.ui.log(String(error), { to: 'debug' })
       }
     }
-    return yield* next(e)
+    const stream = next(e)
+    for (;;) {
+      const s = await stream.next()
+      if (s.done) {
+        return s.value
+      }
+      if (main && isOn('thinking')) {
+        const kind = s.value.kind
+        if (kind === 'thinking') {
+          if (toPhase(1)) {
+            $.ui.invalidate('ui.render')
+          }
+        } else if (kind === 'text') {
+          if (toPhase(2)) {
+            $.ui.invalidate('ui.render')
+          }
+        } else if (kind === 'tool') {
+          const knocked = knockAt(await $.clock.now())
+          if (toPhase(1) || knocked) {
+            $.ui.invalidate('ui.render')
+          }
+          if (knocked) {
+            $.clock.after(300, () => {
+              knocking = false
+              $.ui.invalidate('ui.render')
+            })
+          }
+        }
+      }
+      yield s.value
+    }
   })
 
   // A resumed or forked thread: the app says how long since its last reply,
@@ -442,6 +512,7 @@ export const register: Register = (on, options) => {
         .concat([
           `cold: ${coldForce === undefined ? 'auto' : coldForce ? 'on' : 'off'}  [auto, on, off]`,
           `fill: ${fillForce ?? 'auto'}  [auto, 0 to 1.2; 1 = the relaunch threshold]`,
+          `think: ${phaseForce === undefined ? 'auto' : ['off', 'on', 'writing'][phaseForce]}  [auto, demo, on, tool, answer, off]`,
         ])
         .join('\n')
     let text: string
@@ -451,6 +522,8 @@ export const register: Register = (on, options) => {
       tune = {}
       coldForce = undefined
       fillForce = undefined
+      phaseForce = undefined
+      demo++
       text = 'Back to the plugin settings.'
     } else if (key === 'cold') {
       coldForce = value === 'on' ? 1 : value === 'off' ? 0 : undefined
@@ -459,12 +532,58 @@ export const register: Register = (on, options) => {
       const n = Number(value)
       fillForce = value === 'auto' || value === '' || !Number.isFinite(n) ? undefined : Math.min(Math.max(n, 0), 1.2)
       text = fillForce === undefined ? 'Context gauge: live.' : `Context gauge at ${Math.round(fillForce * 100)}% of the relaunch threshold.`
+    } else if (key === 'think') {
+      // Preview of Claude at work, this session only: hold a phase, or one tool call.
+      // Only the shader's values change: the theme is not set again (that would
+      // restart the scene and empty its buffer).
+      if (value === 'demo') {
+        // 36 s: thinking from 0 s (the glow rises), tool calls at 6, 10, 10.6 and
+        // 16 s, writing from 21 s, the answer at 27 s, live at 36 s. A new demo
+        // cancels the last one.
+        const run = ++demo
+        const at = (sec: number, fn: () => void) =>
+          $.clock.after(sec * 1000, () => {
+            if (run === demo) {
+              fn()
+              $.ui.invalidate('ui.render')
+            }
+          })
+        phaseForce = 1
+        for (const sec of [6, 10, 10.6, 16]) {
+          at(sec, () => {
+            toolAt = 0
+            knockAt(350)
+          })
+          at(sec + 0.3, () => (knocking = false))
+        }
+        at(21, () => (phaseForce = 2))
+        at(27, () => (phaseForce = 0))
+        at(36, () => (phaseForce = undefined))
+      } else if (value === 'tool') {
+        phaseForce = 1
+        if (knockAt(await $.clock.now())) {
+          $.clock.after(300, () => {
+            knocking = false
+            $.ui.invalidate('ui.render')
+          })
+        }
+      } else {
+        demo++
+        phaseForce = value === 'on' ? 1 : value === 'answer' || value === 'off' ? 0 : undefined
+      }
+      text = value === 'demo'
+        ? 'Claude at work, 36 s demo: thinking from 0 s, tool calls at 6, 10, 10.6 and 16 s, writing from 21 s, the answer at 27 s, live again at 36 s.'
+        : value === 'answer'
+          ? 'Claude at work: the answer (after a thinking phase, the ripple leaves the prompt box).'
+          : `Claude at work: ${phaseForce === undefined ? 'live' : ['off', 'thinking'][phaseForce]}${value === 'tool' ? ', a tool call' : ''}.`
+      $.ui.invalidate('ui.render')
+      return { text }
     } else if (CHOICES[key]?.includes(value)) {
       tune = { ...tune, [key]: value }
       text = `${key}: ${value}.`
     } else {
       return {
-        text: `Unknown: ${key} ${value}. ${key in CHOICES ? `Values: ${CHOICES[key]?.join(', ')}.` : `Settings: ${Object.keys(CHOICES).join(', ')}, cold, fill, reset.`}`,
+        text: `Unknown: ${key} ${value}. ${key in CHOICES ? `Values: ${CHOICES[key]?.join(', ')}.` : `Settings: ${Object.keys(CHOICES).join(', ')}, cold, fill, think, reset.`}`,
       }
     }
     rebuild()
@@ -484,14 +603,15 @@ export const register: Register = (on, options) => {
     }
 
     const { Shader, Svg } = $.ui.resolve(e)
-    // `state`: +1 cold cache, +2 light forced, +4 dark forced. On auto the shader
-    // reads the mode off the still picture's left edge (its ground follows the app).
-    const state = (coldForce ?? cold) + (mode === 'light' ? 2 : 0) + (mode === 'dark' ? 4 : 0)
+    // `state`: +1 cold cache, +2 light forced, +4 dark forced, +8 pointer, +16 gauge.
+    // On auto the shader reads the mode off the still picture's left edge (its
+    // ground follows the app).
+    const state = (coldForce ?? cold) + (mode === 'light' ? 2 : 0) + (mode === 'dark' ? 4 : 0) + switches
 
     // The shader plays on desktop; the Svg shows alone with reduced motion, or
     // when the shader is refused.
     return (
-      <Shader module="./rain-shader.ts" values={{ ...tuning, fill: fillForce ?? fill, state }}>
+      <Shader module="./rain-shader.ts" values={{ ...tuning, fill: fillForce ?? fill, state, mind: mind() }}>
         <Svg source={scene} alt="Columns of glyphs that light up as they fall, then fade" isInteractive />
       </Shader>
     )

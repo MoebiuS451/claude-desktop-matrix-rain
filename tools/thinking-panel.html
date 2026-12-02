@@ -1,0 +1,23 @@
+<style>
+#panel{position:fixed;right:12px;top:12px;width:250px;padding:12px 14px;background:rgba(2,8,5,.85);border:1px solid #1f6b38;border-radius:6px;font:12px/1.45 ui-monospace,Consolas,monospace;color:#d2f7da;z-index:2}
+body.light #panel{background:rgba(243,239,230,.9);border-color:#9cc4c5;color:#13233a}
+#panel h1{font:600 13px ui-monospace,Consolas,monospace;margin:0 0 8px;color:#3dff8f}
+body.light #panel h1{color:#1b797e}
+#panel .row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+#panel button{flex:1 1 40%;background:#0b1f12;color:inherit;border:1px solid #1f6b38;border-radius:4px;padding:4px 2px;cursor:pointer;font:inherit;font-size:11px}
+body.light #panel button{background:#f9f6ef;border-color:#9cc4c5}
+#demo{flex-basis:100%!important}
+#st{margin-top:8px;padding:5px 6px;background:rgba(0,0,0,.35);border-radius:4px;font-size:11px}
+#panel a{color:inherit;opacity:.7}
+</style>
+<div id="panel">
+<h1>Desktop Matrix Rain: Claude at work</h1>
+<label><input type="checkbox" id="light"> light mode</label>
+<div class="row">
+<button id="demo">Demo, 36 s: running</button>
+<button id="bThink">Thinking</button><button id="bTool">Tool call</button>
+<button id="bWrite">Writing</button><button id="bAnswer">Answer</button>
+</div>
+<div id="st"></div>
+<div style="margin-top:6px"><a href="https://github.com/MoebiuS451/claude-desktop-matrix-rain">claude-desktop-matrix-rain</a> · MIT</div>
+</div>

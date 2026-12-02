@@ -1,0 +1,332 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Matrix Rain: Claude at work, mockup</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #cfe; font: 13px/1.35 ui-monospace, Consolas, monospace; overflow: hidden }
+  #c { position: absolute; left: 0; top: 0; display: block }
+  .lab { position: absolute; padding: 6px 9px; background: rgba(0, 0, 0, .62); border-radius: 4px; pointer-events: none; max-width: 30% }
+  .lab b { color: #6f9; font-size: 14px }
+  body.light .lab { background: rgba(243, 239, 230, .85); color: #13233a }
+  body.light .lab b { color: #1b797e }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: #050b07; border-top: 1px solid #1f6b38; padding: 8px 14px; box-sizing: border-box }
+  body.light #bar { background: #ece6d9; border-color: #9cc4c5; color: #13233a }
+  #tl { position: relative; height: 18px; margin: 4px 0 6px; background: #0b1f12; cursor: pointer }
+  body.light #tl { background: #dcd5c6 }
+  .seg { position: absolute; top: 0; bottom: 0 }
+  .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff }
+  body.light .tick { background: #13233a }
+  #head { position: absolute; top: -5px; bottom: -5px; width: 2px; background: #ff4233 }
+  button { font: inherit; background: #0b1f12; color: #cfe; border: 1px solid #1f6b38; padding: 2px 9px; cursor: pointer; margin-right: 6px }
+  body.light button { background: #f9f6ef; color: #13233a; border-color: #9cc4c5 }
+  #info { display: inline-block; margin-left: 12px }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="bar">
+  <div id="tl"><div id="head"></div></div>
+  <button id="play">Pause</button><button id="restart">Restart</button><button id="mode">Light</button><button id="fast">Speed x1</button>
+  <span id="info"></span>
+</div>
+<script>
+// Comparative mockup of "Claude at work" for Matrix Rain. Each panel runs a WebGL2
+// copy of hooks/rain-shader.ts (dark and light) with one reaction. The demo turn
+// below plays in all panels at once; click a panel for the usual click ripple.
+const VARIANTS = [
+  ['A. Glow, then the ripple', 'Thinking: every column glows and breathes, stronger with time (cap 30 s). Tool call: a short glow blip. Answer: the click ripple, from the prompt box.'],
+  ['B. Bubbles, then a glow', 'Thinking: small ripples pop at random on the left and right, more often with time. Tool call: one sharper bubble. Answer: every line glows hard, then fades.'],
+  ['C. Downpour', 'Thinking: the rain speeds up and thickens with time. Tool call: the whole rain flashes white for an instant. Answer: a curtain of heads falls at once, then calm.'],
+  ['D. Columns in series', 'Thinking: a band of lit columns sweeps back and forth, faster with time. Tool call: one column lights its full height. Answer: columns light from the middle outwards.'],
+  ['E. Computing grid', 'Thinking: more and more glyphs change and shimmer, as if computing. Tool call: a scan line runs down. Answer: the click ripple, from the prompt box.'],
+  ['Today (0.7.3)', 'No reaction, for comparison.'],
+]
+// Demo turn, seconds: idle, thinking (tool calls), writing, the answer, idle again
+const LOOP = 44, T_THINK = 2, T_WRITE = 32, T_ANSWER = 36
+const TOOLS = [8, 14, 14.6, 22, 28]
+
+const FS = `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 size, origin;
+uniform float time, rtime, sweep, colw, glow, fill, lightOn;
+uniform int variant;
+uniform float mind, ramp, toolAge, toolSeed, ansAge;
+uniform vec4 ptr;
+out vec4 outColor;
+
+const vec4 SEG[12] = vec4[12](
+  vec4(0.0, 1.0, 1.0, 1.0), vec4(0.0, 0.5, 1.0, 0.5), vec4(0.0, 0.0, 1.0, 0.0), vec4(0.0, 0.5, 0.0, 1.0),
+  vec4(0.0, 0.0, 0.0, 0.5), vec4(1.0, 0.5, 1.0, 1.0), vec4(1.0, 0.0, 1.0, 0.5), vec4(0.5, 0.0, 0.5, 1.0),
+  vec4(0.0, 0.0, 1.0, 1.0), vec4(1.0, 1.0, 0.4, 0.5), vec4(0.5, 0.5, 0.1, 0.0), vec4(0.5, 1.0, 0.5, 0.7));
+
+uint hsh(uint x){ x ^= x >> 16u; x *= 73244475u; x ^= x >> 16u; x *= 73244475u; x ^= x >> 16u; return x; }
+float rnd(int n){ return float(hsh(uint(n))) / 4294967296.0; }
+float seg(vec2 p, vec2 a, vec2 b){
+  vec2 pa = p - a, ba = b - a;
+  float t = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+  return length(pa - ba * t);
+}
+float ringAt(float r, float rad, float w){ float k = (r - rad) / w; return exp(-k * k); }
+
+void main(){
+  vec2 point = gl_FragCoord.xy - origin;
+  float cw = max(colw, 5.0);
+  float ch = cw * 1.18;
+  float think = mind > 0.9 ? 1.0 : (mind > 0.5 ? 0.5 : 0.0);
+  float I = think * (0.35 + 0.65 * ramp);            // intensity, rises to a cap at 30 s
+  float breath = 0.85 + 0.15 * sin(time * 2.2);
+  float tp = toolAge < 1.5 ? exp(-toolAge * 4.0) : 0.0;  // tool call, soft
+  float tq = toolAge < 0.6 ? exp(-toolAge * 10.0) : 0.0; // tool call, dry
+  float aa = ansAge;
+  vec2 comp = vec2(size.x * 0.5, size.y * 0.1);      // the prompt box
+
+  // Click ripple, as today
+  float wave = 0.0;
+  if (ptr.w > 0.5 && ptr.z < 1.0) wave += ringAt(length(point - ptr.xy), ptr.z * 340.0, 9.0) * (1.0 - ptr.z);
+  // Answer as the click ripple, wider and from the prompt box (A, E)
+  if ((variant == 0 || variant == 4) && aa < 2.6) wave += ringAt(length(point - comp), aa * 620.0, 16.0) * (1.0 - aa / 2.6) * 1.3;
+  // B: bubbles on the left and right while thinking, one sharper bubble per tool call
+  if (variant == 1) {
+    if (think > 0.0) {
+      float P = mix(2.4, 0.7, ramp);
+      for (int s = 0; s < 3; s++) {
+        float tt = time + float(s) * P / 3.0;
+        int e = int(floor(tt / P));
+        float a = mod(tt, P);
+        int sd = e * 31 + s * 977;
+        float cx = rnd(sd + 1) < 0.5 ? size.x * (0.03 + 0.17 * rnd(sd + 2)) : size.x * (0.80 + 0.17 * rnd(sd + 2));
+        float cy = size.y * (0.15 + 0.75 * rnd(sd + 3));
+        wave += ringAt(length(point - vec2(cx, cy)), a * 150.0, 6.0) * max(1.0 - a / 1.2, 0.0) * 0.8 * think;
+      }
+    }
+    if (toolAge < 1.2) {
+      int sd = int(toolSeed);
+      vec2 c = vec2(size.x * (0.1 + 0.8 * rnd(sd + 5)), size.y * (0.2 + 0.6 * rnd(sd + 6)));
+      wave += ringAt(length(point - c), toolAge * 280.0, 5.0) * (1.0 - toolAge / 1.2) * 1.4;
+    }
+  }
+
+  float qx = point.x, qy = point.y;
+  float col = floor(max(qx, 0.0) / cw);
+  float row = floor(max(size.y - qy, 0.0) / ch);
+  float rows = size.y / ch + 1.0;
+  float ncol = size.x / cw;
+  int ci = int(col);
+
+  float lineRow = floor(max(size.y - ch * 0.5, 0.0) / ch);
+  float topRow = lineRow;
+  float dens = mix(0.15, 1.0, clamp(fill, 0.0, 1.0));
+  float present = rnd(ci * 6007 + int(row) * 31 + 17) < dens ? 1.0 : 0.0;
+  float onLine = row == lineRow ? 1.0 : 0.0;
+  float below = row > lineRow ? 1.0 : 0.0;
+  float lineY = size.y - (lineRow + 1.0) * ch;
+
+  // Streams; C speeds up (rtime), lengthens trails and adds a third stream
+  float rt = variant == 2 ? rtime : time;
+  float trl = variant == 2 ? 1.0 + 0.6 * I : 1.0;
+  float lit = 0.0, head = 0.0, splash = 0.0;
+  for (int salt = 0; salt < 3; salt++) {
+    int k = ci * 4 + salt * 7919;
+    if (salt == 2 && !(variant == 2 && rnd(k + 333) < I)) continue;
+    float sp = 7.0 + 12.0 * rnd(k + 1);
+    float loop = rows * (1.3 + 2.2 * rnd(k + 2));
+    float tr = (6.0 + 20.0 * rnd(k + 3)) * trl;
+    float h = mod(rt * sp + rnd(k + 4) * loop, loop);
+    float a = mod(h - row, loop);
+    lit = max(lit, exp(-a / max(tr, 1.0)));
+    head = max(head, a < 1.0 ? 1.0 : 0.0);
+    splash = max(splash, exp(-mod(h - topRow, loop) / 2.5));
+  }
+  // C answer: a curtain of heads falls at once
+  if (variant == 2 && aa < 3.0) {
+    float a = aa * rows * 0.9 - row;
+    if (a >= 0.0) { lit = max(lit, exp(-a / 10.0) * (1.0 - aa / 3.0)); head = max(head, (a < 1.0 ? 1.0 : 0.0) * (1.0 - aa / 3.0)); }
+  }
+
+  // Glyph; E makes more cells change, faster
+  int cell = ci * 7919 + int(row) * 2903;
+  float frac = variant == 4 ? 0.1 + 0.5 * I : 0.1;
+  float mutates = max(rnd(cell + 11) < frac ? 1.0 : 0.0, onLine);
+  float rate = variant == 4 ? 1.0 + 2.5 * I : 1.0;
+  float tick = floor(time * (0.4 + rnd(cell + 12)) * rate) * mutates;
+  uint g = hsh(uint(cell + int(tick) * 104729));
+  float lx = qx - col * cw;
+  float ly = qy - (size.y - (row + 1.0) * ch);
+  if ((g & 65536u) != 0u) lx = cw - lx;
+  vec2 p = vec2(lx, ly);
+  float gx = cw * 0.19, gw = cw * 0.62, gy = ch * 0.13, gh = ch * 0.74;
+  float d = 99.0;
+  for (int n = 0; n < 4; n++) {
+    int pk = int(mod(float((g >> uint(n * 4)) & 15u), 12.0));
+    vec4 s = SEG[pk];
+    bool use = n < 3 || (g & 131072u) != 0u;
+    d = min(d, use ? seg(p, vec2(gx + s.x * gw, gy + s.y * gh), vec2(gx + s.z * gw, gy + s.w * gh)) : 99.0);
+  }
+  float stroke = cw * 0.055;
+  float ink = smoothstep(stroke + 0.6, stroke, d);
+
+  // Reactions: amb lights glyphs that the rain is not lighting, hal scales the halo
+  float amb = 0.0, hal = 1.0, lift = 1.0, white2 = 0.0;
+  if (variant == 0) {
+    amb += 0.13 * I * breath + tp * 0.22;
+    hal += 1.6 * I * breath + tp * 1.5;
+    lift += 0.6 * I;
+  } else if (variant == 1) {
+    float gA = aa < 3.0 ? smoothstep(0.0, 0.12, aa) * exp(-aa * 1.3) : 0.0;
+    amb += gA * 0.9;
+    hal += 2.2 * gA;
+    lift += gA;
+  } else if (variant == 2) {
+    white2 = tq * 0.75;
+    lift += tq * 0.9 + 0.2 * I;
+  } else if (variant == 3) {
+    float band = think > 0.0 ? exp(-pow((col - sweep) / 2.5, 2.0)) * (0.5 + 0.5 * ramp) * think : 0.0;
+    amb += band * 0.45;
+    lift += band * 0.6;
+    float tc = floor(rnd(int(toolSeed) + 9) * ncol);
+    if (col == tc && toolAge < 0.5) { amb += 1.0 - toolAge / 0.5; white2 = 0.6 * (1.0 - toolAge / 0.5); }
+    if (aa < 1.8) { float b = exp(-pow((abs(col - ncol * 0.5) - aa * ncol * 0.6) / 3.0, 2.0)) * (1.0 - aa / 1.8); amb += b * 0.85; lift += b; }
+  } else if (variant == 4) {
+    amb += mutates * (1.0 - onLine) * 0.28 * I * breath;
+    if (toolAge < 0.6 && abs(row - toolAge * rows * 2.0) < 1.0) amb += 0.9 * (1.0 - toolAge / 0.6);
+  }
+
+  float halo = exp(-d * 6.0 / cw) * glow * hal;
+  float bright = min(lit * lift + wave * 0.9, 1.6);
+
+  vec3 green = vec3(0.1, 1.0, 0.36);
+  vec3 white = vec3(0.86, 1.0, 0.9);
+  vec3 tint = mix(mix(green, white, head), white, white2);
+  vec3 bg = vec3(0.004, 0.016, 0.008);
+  vec3 glyph = tint * (ink + halo * (0.35 + head * 0.5)) * bright + tint * (ink + halo * 0.3) * amb;
+
+  float fl = fill;
+  vec3 gaugeTint = green;
+  float hit = splash * onLine;
+  vec3 lineTint = mix(gaugeTint, white, hit * 0.5);
+  float lineBright = 0.35 * present + hit * 1.1;
+  vec3 lineGlyph = lineTint * (ink + halo / hal * (0.4 + hit * 0.8)) * lineBright;
+  float floorGlow = below * exp(-max(lineY - qy, 0.0) / (ch * 1.5)) * 0.08;
+  vec3 dark = bg + mix(glyph, lineGlyph, onLine) * (1.0 - below) + gaugeTint * floorGlow;
+
+  vec3 paper = vec3(0.945, 0.925, 0.882);
+  vec3 navy = vec3(0.059, 0.165, 0.267);
+  vec3 teal = vec3(0.106, 0.475, 0.494);
+  vec3 inkTint = mix(mix(teal, navy, head), navy, white2);
+  float rainA = clamp((ink + halo * (0.2 + head * 0.3)) * bright + (ink + halo * 0.2) * amb, 0.0, 1.0) * 0.78;
+  vec3 lGreen = vec3(0.184, 0.49, 0.31);
+  vec3 lLine = mix(lGreen, navy, hit * 0.5);
+  float lineA = clamp((ink + halo / hal * (0.25 + hit * 0.5)) * lineBright, 0.0, 1.0) * 0.85;
+  vec3 lTint = mix(inkTint, lLine, onLine);
+  float lA = mix(rainA, lineA, onLine) * (1.0 - below);
+  vec3 clear = mix(mix(paper, lTint, lA), lGreen, floorGlow * 1.5);
+
+  outColor = vec4(mix(dark, clear, lightOn), 1.0);
+}`
+const VS = `#version 300 es
+in vec2 pos; void main(){ gl_Position = vec4(pos, 0.0, 1.0); }`
+
+const cv = document.getElementById('c')
+const gl = cv.getContext('webgl2', { antialias: false })
+const sh = (type, src) => {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s)
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { document.title = 'GLSL error'; throw new Error(gl.getShaderInfoLog(s)) }
+  return s
+}
+const prog = gl.createProgram()
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog)
+gl.useProgram(prog)
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+const loc = gl.getAttribLocation(prog, 'pos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+const U = {}; const u = n => (U[n] ??= gl.getUniformLocation(prog, n))
+gl.enable(gl.SCISSOR_TEST)
+
+let W, H, PW, PH
+const BAR = 74, GAP = 3
+const labels = document.getElementById('labels')
+function layout() {
+  W = innerWidth; H = innerHeight - BAR
+  cv.width = W; cv.height = H; cv.style.height = H + 'px'
+  PW = Math.floor((W - 2 * GAP) / 3); PH = Math.floor((H - GAP) / 2)
+  labels.innerHTML = ''
+  VARIANTS.forEach(([t, s], i) => {
+    const [x, y] = panelXY(i)
+    const el = document.createElement('div'); el.className = 'lab'
+    el.style.left = (x + 8) + 'px'; el.style.top = (y + 8) + 'px'
+    el.innerHTML = `<b>${t}</b><br>${s}`
+    labels.appendChild(el)
+  })
+}
+const panelXY = i => [(i % 3) * (PW + GAP), Math.floor(i / 3) * (PH + GAP)] // top-left, CSS pixels
+addEventListener('resize', layout); layout()
+
+// Timeline bar
+const tl = document.getElementById('tl'), headEl = document.getElementById('head')
+const seg = (a, b, c) => { const d = document.createElement('div'); d.className = 'seg'; d.style.left = (a / LOOP * 100) + '%'; d.style.width = ((b - a) / LOOP * 100) + '%'; d.style.background = c; tl.appendChild(d) }
+seg(T_THINK, T_WRITE, '#1f6b38'); seg(T_WRITE, T_ANSWER, '#2c5a3f'); seg(T_ANSWER, T_ANSWER + 2.6, '#7a5220')
+TOOLS.forEach(t => { const d = document.createElement('div'); d.className = 'tick'; d.style.left = (t / LOOP * 100) + '%'; tl.appendChild(d) })
+tl.appendChild(headEl)
+
+let t = 0, clock = 20, playing = true, mult = 1, light = 0, last = performance.now()
+const rtime = [], sweepPh = []
+for (let i = 0; i < 6; i++) { rtime[i] = 20; sweepPh[i] = 0 }
+const press = Array.from({ length: 6 }, () => ({ x: -999, y: -999, at: -99 }))
+tl.addEventListener('click', e => { t = (e.offsetX / tl.clientWidth) * LOOP })
+document.getElementById('play').onclick = e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play' }
+document.getElementById('restart').onclick = () => { t = 0 }
+document.getElementById('mode').onclick = e => { light = 1 - light; document.body.classList.toggle('light', !!light); e.target.textContent = light ? 'Dark' : 'Light' }
+document.getElementById('fast').onclick = e => { mult = mult === 1 ? 2 : 1; e.target.textContent = 'Speed x' + mult }
+cv.addEventListener('pointerdown', e => {
+  const c = Math.min(2, Math.floor(e.clientX / (PW + GAP))), r = Math.min(1, Math.floor(e.clientY / (PH + GAP)))
+  const i = r * 3 + c, [x, y] = panelXY(i)
+  press[i] = { x: e.clientX - x, y: PH - (e.clientY - y), at: clock }
+})
+
+function state(tt) {
+  const mind = tt >= T_THINK && tt < T_WRITE ? 1 : tt >= T_WRITE && tt < T_ANSWER ? 0.55 : 0
+  const workT = tt >= T_THINK && tt < T_ANSWER ? tt - T_THINK : 0
+  let toolAge = 99, toolSeed = 0
+  TOOLS.forEach((x, k) => { if (tt >= x && tt - x < toolAge) { toolAge = tt - x; toolSeed = 101 + k * 17 } })
+  const ansAge = tt >= T_ANSWER ? tt - T_ANSWER : 99
+  return { mind, ramp: Math.min(workT / 30, 1), toolAge, toolSeed, ansAge }
+}
+
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05) * (playing ? mult : 0); last = now
+  t = (t + dt) % LOOP; clock += dt
+  const s = state(t)
+  const think = s.mind > 0.9 ? 1 : s.mind > 0.5 ? 0.5 : 0
+  const I = think * (0.35 + 0.65 * s.ramp)
+  for (let i = 0; i < 6; i++) {
+    rtime[i] += dt * (1 + 0.9 * I)
+    sweepPh[i] += dt * (0.25 + 0.5 * s.ramp)
+    const [x, y] = panelXY(i)
+    const oy = H - y - PH
+    gl.viewport(x, oy, PW, PH); gl.scissor(x, oy, PW, PH)
+    gl.uniform2f(u('size'), PW, PH); gl.uniform2f(u('origin'), x, oy)
+    gl.uniform1f(u('time'), clock); gl.uniform1f(u('rtime'), rtime[i])
+    const ncol = PW / 7, ph = sweepPh[i] % 2
+    gl.uniform1f(u('sweep'), (ph < 1 ? ph : 2 - ph) * ncol)
+    gl.uniform1f(u('colw'), 7); gl.uniform1f(u('glow'), 1); gl.uniform1f(u('fill'), 0.35); gl.uniform1f(u('lightOn'), light)
+    gl.uniform1i(u('variant'), i)
+    gl.uniform1f(u('mind'), s.mind); gl.uniform1f(u('ramp'), s.ramp)
+    gl.uniform1f(u('toolAge'), s.toolAge); gl.uniform1f(u('toolSeed'), s.toolSeed); gl.uniform1f(u('ansAge'), s.ansAge)
+    const pa = clock - press[i].at
+    gl.uniform4f(u('ptr'), press[i].x, press[i].y, pa, pa < 1.5 ? 1 : 0)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+  headEl.style.left = (t / LOOP * 100) + '%'
+  const phase = s.mind === 1 ? 'thinking' : s.mind > 0 ? 'writing' : s.ansAge < 3 ? 'answer' : 'idle'
+  document.getElementById('info').textContent =
+    `${t.toFixed(1)} s / ${LOOP} s   ${phase}   intensity ${I.toFixed(2)} (cap at 30 s of work)` +
+    (s.toolAge < 0.8 ? '   TOOL CALL' : '')
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>
